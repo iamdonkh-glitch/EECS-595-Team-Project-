@@ -1,0 +1,16 @@
+% Related Work, Yuzhang Mei. PROPOSAL TEXT, 2026-11-28: copied unchanged from the submitted proposal,
+% the version submitted on 2026-11-02; proposal/main.tex in this repository is an older draft (Section "Related Work", uncommented text only;
+% the commented-out "RL against hallucination" paragraph is left out). Yuzhang Mei updates it for the final report.
+% Needs the proposal's references.bib.
+\providecommand{\tbd}{\textcolor{red}{TBD}}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Object hallucination.} POPE~\citep{li2023pope} probes whether single objects exist. ROPE~\citep{chen2024rope} queries five objects with controlled class composition and found the textual shortcut above, on 2024 non-reasoning VLMs. DO-Bench~\citep{wang2026dobench} separates perception errors from text-prior errors, and MIOH~\citep{min2026mioh} studies objects across several images. We study several objects within one image, on reasoning models.
+
+\paragraph{Hallucination in reasoning VLMs.} RH-Bench~\citep{liu2025morethinking} finds that longer reasoning lowers visual attention and amplifies hallucination; \citet{tian2026vapo} find that RL reasoning harms basic perception; MM-THEBench~\citep{huang2026mmthebench} locates hallucinations inside reasoning traces. These report aggregate effects; we isolate one mechanism with controlled compositions and per-error-type metrics.
+
+\paragraph{Inertia and error propagation.} \citet{sanchezvillegas2026reasoning} show that reasoning VLMs follow misleading text cues placed beside the image. \citet{zhu2026textualinertia} inject errors into reasoning chains and find that models self-correct in under 10\% of cases, and MM-Snowball~\citep{jiang2026mmsnowball} shows early errors compounding across dialogue turns. All three study planted or erroneous context. In ROPE's Adversarial items the pull comes from the model's own \emph{correct} answers, so methods that detect and repair earlier errors do not apply.
+
+

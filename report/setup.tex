@@ -1,0 +1,42 @@
+% Setup section (shared method), Xiangchen Song. DRAFT, 2026-11-28.
+% Settings come from harness/README.md and harness/configs/models.yaml on main (52429fe) and from the
+% four results READMEs: results/qwen3vl-8b-instruct (main), results/mimo-rl-2508 (rq2/forcing-results),
+% results/mimo-sft-2508 (rq1/mimo-sft-2508), results/qwen3vl-8b-thinking (rq1/qwen3vl-8b-thinking).
+% Statistics as implemented in analysis/rq1_table.py (main).
+% Needs the proposal's references.bib.
+
+\section{Setup}
+\label{sec:setup}
+
+\paragraph{Model pairs.} MiMo-VL-7B SFT and RL (2508 release; \citealp{mimovl2025}) both reason
+before they answer. The RL model adds one mixed on-policy RL stage to the SFT model, so the gap
+between MiMo-SFT and MiMo-RL mostly reflects RL. Qwen3-VL-8B Instruct and
+Thinking~\citep{bai2025qwen3vl} share a base too: Qwen-Thinking reasons at length before it answers,
+and Qwen-Instruct does not reason. One pair varies RL training, the other whether the model reasons.
+
+\paragraph{Probes.} \emph{Default} asks for all five objects in one turn with ROPE's official
+multi-object prompt, unchanged. \emph{Single-object} asks for one object per turn with ROPE's
+single-object prompt, so an image takes five calls. The forcing probes and the budget sweep are
+defined in their own sections. The prompt is one user turn, image first, in the model's own chat
+template, with the image at native resolution.
+
+\paragraph{Decoding.} Decoding is greedy. The token limit per call is 8,192 for the three
+reasoning models and 1,024 for Qwen-Instruct. All four members used one shared harness, and each ran
+one model. Qwen-Thinking ran on a different GPU type from the other three
+(Table~\ref{tab:runs}).
+
+\paragraph{Scoring.} We report per-object accuracy: correct boxes over scored boxes. The
+\emph{strict} parser is ROPE's official one. The \emph{tolerant} parser also reads other answer
+formats, such as \texttt{\textbackslash boxed\{...\}}, and maps the text to a candidate class; it is
+primary, with strict scores beside it. A call that reaches the token limit is \emph{cut}. Every
+object a cut call answers counts as wrong and stays in the denominator, and each comparison is
+repeated on the images where no call was cut. We read parsed rows by hand for two models: 200 rows of
+Qwen-Instruct and 100 of MiMo-RL.
+
+\paragraph{Statistics.} Comparisons between probes and inside a pair are paired on the same images,
+with the box as the unit: an exact two-sided McNemar test on the boxes right under one condition
+only, which treats the five boxes of an image as independent, and a 95\% percentile bootstrap CI over
+images (2,000 replicates). Holm's correction runs within each family and parser: Default against
+Single-object for all models (32 rows), and each pair (16 rows). Seen and Unseen use different
+images, so that comparison is unpaired, with a two-sided permutation test (10,000 permutations) and
+Holm over the eight rows of a model. The repeat on uncut images carries no test.

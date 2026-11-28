@@ -1,0 +1,32 @@
+% Introduction, Xiangchen Song. DRAFT, 2026-11-28: problem statement and RQs from the submitted proposal
+% (the version submitted on 2026-11-02; proposal/main.tex in this repository is an older draft); findings from
+% the four-model RQ1 tables, report/forcing.tex, report/discussion.tex and results/rq3/README.md
+% (branch rq3/error-taxonomy). ROPE numbers: Chen et al. (2024), per-object table of the unseen split, object 5, Adv.
+\section{Introduction}
+\label{sec:intro}
+
+ROPE~\citep{chen2024rope} asks a VLM to name five objects marked by numbered boxes in one image, choosing each label from a candidate list. On its Adversarial subset four objects share a class A and one object, which we call B, has another class. Models tend to label B as A, written B=A (``B labelled A''). On Unseen Adversarial items, LLaVA-7B names B correctly 23.4\% of the time when it is probed alone, 13.2\% when all five objects are probed together, and 0.0\% under teacher forcing, where the four preceding answers are replaced by the true labels. Almost all of those errors label B as A. Since that context is \emph{correct}, the failure is not error propagation: correct prior answers alone push the model onto a textual shortcut. We call this \emph{self-induced inertia}.
+
+These results predate reasoning VLMs, which reason at length before answering. Reasoning could amplify inertia or correct it, and evidence points both ways. Longer reasoning lowers attention to the image~\citep{liu2025morethinking,tian2026vapo}, and reasoning models rarely recover once an error enters the chain~\citep{zhu2026textualinertia}. Yet self-verification is a stated goal of reasoning training. Among the 78 papers citing ROPE (Semantic Scholar, Oct.~2026), we found none that evaluates reasoning models.
+
+We compare two pairs of models that share a base: MiMo-VL-7B SFT and RL~\citep{mimovl2025}, where the RL model adds one RL stage, and Qwen3-VL-8B Instruct and Thinking~\citep{bai2025qwen3vl}. We call them MiMo-SFT, MiMo-RL, Qwen-Instruct and Qwen-Thinking. Each model labels all 5,163 ROPE items under Default probing (all five objects in one turn) and Single-object probing. On the Adversarial items, in both orders (AAAAB and BAAAA), forcing probes replace the model's earlier answers with labels we choose, and an error taxonomy sorts wrong labels.
+% Thinking-budget sweep (Zhongqi Huang): one sentence goes here once its results exist.
+We ask:
+\begin{enumerate}
+\item[\textbf{RQ1}] On ROPE, do reasoning versions hallucinate more or less than non-reasoning versions of the same base model, by class composition?
+\item[\textbf{RQ2}] On Adversarial items, how do preceding answers and reasoning budgets affect self-induced inertia?
+\item[\textbf{RQ3}] Which errors does reasoning change: invented classes, classes borrowed from other objects in the image, or inertia?
+\end{enumerate}
+
+\noindent We find, with the tolerant parser:
+\begin{itemize}
+\item The reasoning versions are not consistently more accurate. Qwen-Thinking is 2.4 to 17.9 points below Qwen-Instruct in all 16 subset, probe and split cells (Holm $p<0.001$). MiMo-RL is within 2 points of MiMo-SFT under Default and 1.5 to 3.8 points better under Single-object (Section~\ref{sec:rq1}).
+\item Under Default, a call cut at the token limit is the largest error type of MiMo-RL and Qwen-Thinking (31.6 to 36.2\% of wrong objects), and Qwen-Thinking still trails Qwen-Instruct on images without one (Section~\ref{sec:taxonomy}).
+\item B is named less often than the A boxes even when it is asked alone (50.3 to 59.6\% against 66.2 to 79.6\% on Unseen AAAAB), so much of B=A comes from the image (Sections~\ref{sec:rq1} and~\ref{sec:taxonomy}).
+\item When B is the last box, each true A label stated before it raises B=A by 2.6 to 5.0 points in all four models (Section~\ref{sec:forcing}).
+\item MiMo-SFT, MiMo-RL and Qwen-Thinking almost never copy a wrong class C given for the other four boxes (B labelled C in at most 2.4\% of items), yet B=A stays at 33.8 to 43.1\% on Unseen AAAAB. Qwen-Instruct copies C onto B in 41.0\% of these items (Section~\ref{sec:forcing}).
+\item In the MiMo pair, RL adds a re-check of a forced wrong answer line (62 to 76\% of items) and about halves the pull per label (2.6 against 5.0 points). Four true labels still raise MiMo-RL's B=A by 13.2 points (Section~\ref{sec:discussion}).
+\item Of the wrong labels that name a candidate class none of the five boxes has, 54 to 65\% name a class annotated elsewhere in the same image (Section~\ref{sec:taxonomy}).
+\end{itemize}
+
+\noindent In these four models, labels written before B pull it toward A when B comes last, with or without reasoning, and much of B=A is present before any label is written.

@@ -1,0 +1,54 @@
+\documentclass[11pt]{article}
+
+% "final" gives the camera-ready version with author names, as the course requires for the report.
+\usepackage[final]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+% Needed by the section files (forcing.tex, discussion.tex, limitations.tex).
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+% Cells and references that wait on another member. Each section file also has \providecommand.
+\providecommand{\tbd}{\textcolor{red}{TBD}}
+
+\title{Do Multimodal Reasoning Models Talk Themselves into Hallucination?\\
+Self-Induced Inertia in Multi-Object Recognition}
+
+\author{Zhongqi Huang \quad Yuzhang Mei \quad Xingjian Liu \quad Xiangchen Song \\
+  University of Michigan \\
+  Team ID: 5}
+
+\begin{document}
+\maketitle
+
+% Course item numbers in brackets. All sections are flat \section commands, because
+% forcing.tex and discussion.tex already use \section.
+\input{abstract}
+\input{introduction}   % (1) Introduction: problem statement
+\input{related_work}   % (2) Related Work
+\input{setup}          % (3) Approaches: models, probes, metrics, scoring protocol
+\input{data}           % (3) Approaches: dataset
+\input{rq1}            % (4) Evaluation: RQ1
+\input{forcing}        % (4) Evaluation: forcing probes (RQ2)
+\input{budget}         % (4) Evaluation: thinking budget, think-answer consistency
+\input{taxonomy}       % (4) Evaluation: error analysis (RQ3)
+\input{discussion}     % (5) Discussion
+\input{conclusion}     % (6) Conclusion
+\input{limitations}    % unnumbered Limitations (ACL convention)
+\input{division}       % (7) Division of Work
+\input{code_url}       % (8) Code URL
+
+\bibliography{references} % (9) References
+
+\appendix
+\input{appendix_rq1}  % Appendix: RQ1 additional results (excluded from the page limit)
+
+\end{document}

@@ -1,0 +1,88 @@
+% Appendix to the RQ1 section, Xiangchen Song. DRAFT, 2026-11-28. Input after \appendix.
+% Figure: analysis/rq1_table.py (main, 52429fe) run once on the RQ1 files of all four models,
+% unchanged. Tables tab:rq1strict and tab:rq1adv: rq1_4models_table1.csv from the same run
+% (acc_strict; acc_tolerant of the AAAAB and BAAAA rows). Table tab:runs: the four results READMEs
+% and harness/configs/models.yaml.
+% Needs booktabs, graphicx and the proposal's references.bib.
+
+\section{RQ1: additional results}
+\label{app:rq1}
+
+Figure~\ref{fig:position} gives accuracy by box position for every subset. Table~\ref{tab:rq1strict}
+repeats Table~\ref{tab:rq1}a with the strict parser, and Table~\ref{tab:rq1adv} splits Adversarial
+into its two orders. The 95\% CIs of every cell are in the results tables of the repository.
+Table~\ref{tab:runs} lists the run settings that differ between the four models.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rq1_fig1_position.png}
+\caption{Accuracy by box position (tolerant parser), Seen (top) and Unseen (bottom). Colour marks the
+model: MiMo-RL blue, MiMo-SFT red, Qwen-Instruct green, Qwen-Thinking purple. Solid lines are
+Default and dashed lines Single-object. B is box 5 in AAAAB and box 1 in BAAAA.}
+\label{fig:position}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{ll rr rr rr rr}
+\toprule
+& & \multicolumn{2}{c}{MiMo-SFT} & \multicolumn{2}{c}{MiMo-RL} & \multicolumn{2}{c}{Qwen-Instruct} & \multicolumn{2}{c}{Qwen-Thinking} \\
+Subset & Split & Default & Single & Default & Single & Default & Single & Default & Single \\
+\midrule
+In-the-Wild   & Seen   & 61.0 & 68.2 & 55.7 & 52.9 & 75.4 & 75.5 & 62.6 & 70.6 \\
+              & Unseen & 55.2 & 62.7 & 46.3 & 47.0 & 68.5 & 69.9 & 53.3 & 65.1 \\
+Homogeneous   & Seen   & 85.2 & 85.1 & 85.2 & 73.7 & 93.3 & 90.7 & 89.9 & 88.2 \\
+              & Unseen & 80.9 & 75.8 & 78.0 & 64.4 & 85.2 & 83.6 & 79.4 & 80.4 \\
+Heterogeneous & Seen   & 49.4 & 59.2 & 45.4 & 41.7 & 68.8 & 69.1 & 51.3 & 65.1 \\
+              & Unseen & 42.1 & 49.6 & 35.4 & 32.8 & 59.1 & 61.0 & 42.9 & 53.7 \\
+Adversarial   & Seen   & 70.7 & 73.8 & 67.9 & 63.9 & 79.9 & 78.3 & 70.7 & 73.7 \\
+              & Unseen & 64.4 & 64.6 & 60.6 & 52.2 & 72.9 & 73.4 & 64.6 & 68.9 \\
+\bottomrule
+\end{tabular}
+\caption{Accuracy (\%) with ROPE's official strict parser, cut calls scored wrong. Images per row as
+in Table~\ref{tab:rq1}.}
+\label{tab:rq1strict}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{ll rr rr rr rr}
+\toprule
+& & \multicolumn{2}{c}{MiMo-SFT} & \multicolumn{2}{c}{MiMo-RL} & \multicolumn{2}{c}{Qwen-Instruct} & \multicolumn{2}{c}{Qwen-Thinking} \\
+Order & Split & Default & Single & Default & Single & Default & Single & Default & Single \\
+\midrule
+AAAAB & Seen   & 72.5 & 74.4 & 71.7 & 78.3 & 80.7 & 78.6 & 72.0 & 73.5 \\
+      & Unseen & 64.7 & 64.9 & 64.0 & 68.7 & 73.0 & 73.9 & 63.6 & 69.0 \\
+BAAAA & Seen   & 69.0 & 73.2 & 68.8 & 76.7 & 79.6 & 78.1 & 69.4 & 73.9 \\
+      & Unseen & 64.0 & 64.4 & 66.3 & 67.4 & 73.4 & 72.9 & 65.6 & 68.7 \\
+\bottomrule
+\end{tabular}
+\caption{Adversarial accuracy (\%) by order, tolerant parser, cut calls scored wrong; 168 Seen and
+334 Unseen images per order.}
+\label{tab:rq1adv}
+\end{table*}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{l llll}
+\toprule
+& \multicolumn{2}{c}{MiMo} & \multicolumn{2}{c}{Qwen} \\
+& SFT & RL & Instruct & Thinking \\
+\midrule
+\texttt{max\_tokens}     & 8,192 & 8,192 & 1,024 & 8,192 \\
+GPU                      & A40   & A40   & A100$^{a}$, A40 & H100$^{b}$ \\
+\texttt{max\_model\_len} & 12,288 & 12,288 & 12,288 & 32,768 \\
+GPU util. & 0.85  & 0.85  & not stated & 0.90 \\
+\texttt{-{}-chunk}         & 128   & 128   & 256   & 128 \\
+\bottomrule
+\end{tabular}
+\caption{Run settings that differ between the four models, as recorded in each model's results
+README. GPU util.: vLLM's GPU memory utilization. $^{a}$A100 80GB, MIG 3g.40gb slice for
+In-the-Wild, Homogeneous and Heterogeneous; A40 for Adversarial. $^{b}$H100 80GB on the Lighthouse
+cluster; the other runs used Great Lakes. The Qwen-Thinking README states that its larger
+\texttt{max\_model\_len} changes no call.}
+\label{tab:runs}
+\end{table}

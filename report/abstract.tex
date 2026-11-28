@@ -1,0 +1,6 @@
+% Abstract, Xiangchen Song. DRAFT, 2026-11-28: numbers from report/forcing.tex and the four-model RQ1 tables.
+\begin{abstract}
+When a vision-language model names several boxed objects in one image, an odd object B beside four objects of class A is often labelled A. We test whether reasoning amplifies or corrects this inertia. Two same-base pairs, MiMo-VL-7B SFT and RL and Qwen3-VL-8B Instruct and Thinking, label 5,163 ROPE items, and forcing probes replace their earlier answers.
+% Thinking-budget sweep (Zhongqi Huang): one sentence goes here once its results exist.
+The reasoning versions are not consistently more accurate; with all five objects asked together, their largest error type is a call cut at the token limit. B is named less often than the A boxes even when asked alone, so much of the inertia comes from the image. The self-induced part remains: when B is last, each true A label before it raises B labelled A by 2.6 to 5.0 points in every model. The three models that reason reject a wrong class in the prompt, yet B is still often labelled A.
+\end{abstract}
