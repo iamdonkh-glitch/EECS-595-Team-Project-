@@ -66,7 +66,7 @@ def collect(paths, rq1=False):
                 a_cls = gold5[1] if k == 1 else gold5[0]
                 ok = bool(r["tolerant_correct_flags"][pos]) and not cut
                 is_a = (not cut) and r["tolerant_labels"][pos] == a_cls
-                c["adv"][r["image_id"]].append((ok, is_a))
+                c["adv"][r["image_id"]].append((ok, is_a, cut))
                 c["b"][(r["split"], r["subset"], r["entry_idx"], r["image_id"])] = (ok, is_a)
             elif r["subset"] == "heterogenous":
                 c["het"][r["image_id"]].append([bool(f) and not cut for f in r["tolerant_correct_flags"]])
@@ -103,10 +103,13 @@ def summarize(cells):
     for key, c in cells.items():
         m, sp, cond = key
         adv = list(c["adv"].values())
-        acc = boot([(sum(o for o, _ in v), len(v)) for v in adv], seed_of(*key, "acc"))
-        ba = boot([(sum(a for _, a in v), len(v)) for v in adv], seed_of(*key, "ba"))
+        acc = boot([(sum(o for o, _, _ in v), len(v)) for v in adv], seed_of(*key, "acc"))
+        ba = boot([(sum(a for _, a, _ in v), len(v)) for v in adv], seed_of(*key, "ba"))
+        unc = [x for v in adv for x in v if not x[2]]
         het = boot([(sum(sum(x) for x in v), sum(len(x) for x in v)) for v in c["het"].values()], seed_of(*key, "het"))
         out[key] = {"n_b": sum(len(v) for v in adv), "n_het_img": len(c["het"]), "acc": acc, "ba": ba, "het": het,
+                    "n_unc": len(unc), "acc_unc": 100 * np.mean([x[0] for x in unc]) if unc else None,
+                    "ba_unc": 100 * np.mean([x[1] for x in unc]) if unc else None,
                     "think_med": float(np.median(c["think"])) if c["think"] else None,
                     "forced": 100 * np.mean(c["forced"]) if c["forced"] else None,
                     "cut": 100 * np.mean(c["cut"]) if c["cut"] else None}
@@ -144,22 +147,28 @@ def write_tables(summ, trows, out_dir):
     keys = sorted(summ, key=lambda k: (MODELS.index(k[0]) if k[0] in MODELS else 9, k[1], COND_ORDER.index(k[2])))
     print("## (a) B accuracy, B = A and the Heterogeneous control by budget (%)\n")
     print("Tolerant parse; cut calls wrong. 95% CI = bootstrap over images. Thinking tokens = median per call; "
-          "forced = share of calls closed by truncate-and-close; cut = share of calls ending at a token limit.\n")
-    print("| model | split | condition | n B | B accuracy [95% CI] | B = A [95% CI] | control acc. [95% CI] | thinking tokens | forced % | cut % |")
-    print("|---|---|---|---|---|---|---|---|---|---|")
+          "forced = share of calls closed by truncate-and-close; cut = share of calls ending at a token limit "
+          "(under truncate-and-close: the 128-token answer was cut, which happens when the model keeps reasoning "
+          "after the forced close). 'Uncut B' columns: the same rates over B objects whose call was not cut.\n")
+    print("| model | split | condition | n B | B accuracy [95% CI] | B = A [95% CI] | control acc. [95% CI] | thinking tokens | forced % | cut % | uncut B: n / acc. / B = A |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
     with open(os.path.join(out_dir, "budget_table2.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["model", "split", "condition", "n_b", "b_acc", "b_acc_lo", "b_acc_hi", "b_eq_a", "b_eq_a_lo",
-                    "b_eq_a_hi", "control_acc", "control_lo", "control_hi", "thinking_tokens_median", "forced_pct", "cut_pct"])
+                    "b_eq_a_hi", "control_acc", "control_lo", "control_hi", "thinking_tokens_median", "forced_pct", "cut_pct",
+                    "n_b_uncut", "b_acc_uncut", "b_eq_a_uncut"])
         for k in keys:
             s = summ[k]
             print(f"| {NAMES.get(k[0], k[0])} | {SPLITS[k[1]]} | {COND_LABEL[k[2]]} | {s['n_b']} | {fmt(s['acc'])} | "
-                  f"{fmt(s['ba'])} | {fmt(s['het'])} | {s['think_med']:.0f} | {s['forced']:.1f} | {s['cut']:.1f} |")
+                  f"{fmt(s['ba'])} | {fmt(s['het'])} | {s['think_med']:.0f} | {s['forced']:.1f} | {s['cut']:.1f} | "
+                  f"{s['n_unc']} / {s['acc_unc']:.1f} / {s['ba_unc']:.1f} |")
             w.writerow([k[0], k[1], k[2], s["n_b"], *[None if v is None else round(v, 2) for v in s["acc"]],
                         *[None if v is None else round(v, 2) for v in s["ba"]],
                         *[None if v is None else round(v, 2) for v in s["het"]],
                         s["think_med"], None if s["forced"] is None else round(s["forced"], 1),
-                        None if s["cut"] is None else round(s["cut"], 1)])
+                        None if s["cut"] is None else round(s["cut"], 1),
+                        s["n_unc"], None if s["acc_unc"] is None else round(s["acc_unc"], 2),
+                        None if s["ba_unc"] is None else round(s["ba_unc"], 2)])
     print("\n## (b) Paired tests against budget 8192 (same B objects)\n")
     print("Exact two-sided McNemar on discordant B objects; diff = rate at 8192 minus rate at the condition, in points.\n")
     print("| model | split | condition | measure | n | only at condition | only at 8192 | diff | p |")
