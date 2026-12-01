@@ -35,10 +35,13 @@ def expand(path):
     return os.path.expandvars(os.path.expanduser(path))
 
 
-def sampling_dict(model_cfg, greedy, seed):
+def sampling_dict(model_cfg, greedy, seed, temperature=None):
+    """temperature (sampling only): overrides the card's temperature, other card settings kept."""
     if greedy:
         return {"mode": "greedy", "temperature": 0.0, "seed": seed}
     d = {"mode": "recommended", **model_cfg["sampling"], "seed": seed}
+    if temperature is not None:
+        d["temperature"] = temperature
     return d
 
 
@@ -46,7 +49,7 @@ class VLLMModel:
     """Offline vLLM engine. Prompts are rendered with the model's own HF chat template and
     sent as raw strings, so continuations (truncate-and-close) are exact string prefixes."""
 
-    def __init__(self, name, model_cfg, defaults, greedy=False, seed=0, prefix_caching=None):
+    def __init__(self, name, model_cfg, defaults, greedy=False, seed=0, prefix_caching=None, temperature=None):
         """prefix_caching: None = vLLM's default (on in vLLM 0.11's V1 engine), True/False = force."""
         from transformers import AutoProcessor
         from vllm import LLM
@@ -71,7 +74,7 @@ class VLLMModel:
             kw["mm_processor_kwargs"] = model_cfg["mm_processor_kwargs"]
         self.llm = LLM(**kw)
         self.tokenizer = self.llm.get_tokenizer()
-        self.sampling = sampling_dict(model_cfg, greedy, seed)
+        self.sampling = sampling_dict(model_cfg, greedy, seed, temperature)
 
     def render(self, text):
         return self.processor.apply_chat_template(

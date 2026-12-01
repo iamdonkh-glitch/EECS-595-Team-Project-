@@ -48,3 +48,20 @@ def test_items_from_keys(tmp_path):
     out2 = tmp_path / "c.jsonl"
     _run(out2, "--items-from", str(first))
     assert len(rows(out2)) == len(rows(first))
+
+
+def test_temperature_override():
+    from rope_runner.models import sampling_dict
+    cfg = {"sampling": {"temperature": 1.0, "top_p": 0.95, "top_k": 20}}
+    assert sampling_dict(cfg, False, 3, 0.7) == {"mode": "recommended", "temperature": 0.7, "top_p": 0.95, "top_k": 20, "seed": 3}
+    assert sampling_dict(cfg, True, 3, 0.7)["temperature"] == 0.0  # greedy wins; run.py refuses the pair
+
+
+def test_temperature_in_variant_and_not_with_greedy(tmp_path):
+    import pytest
+    out = tmp_path / "t.jsonl"
+    run.main(["--model", "fake", "--probe", "default", "--split", "validation", "--subset", "AAAAB",
+              "--data-dir", FIXTURE, "--out", str(out), "--dry-run", "--limit", "1", "--seed", "2", "--temperature", "0.7"])
+    assert all("temperature=0.7" in r["variant"] and "seed=2" in r["variant"] for r in rows(out))
+    with pytest.raises(SystemExit):
+        _run(tmp_path / "u.jsonl", "--limit", "1", "--temperature", "0.7")

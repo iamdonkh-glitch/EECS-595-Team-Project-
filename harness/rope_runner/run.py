@@ -32,6 +32,8 @@ def variant(args):
         v.append(f"budget={args.budget}")
     if args.max_tokens is not None:
         v.append(f"max_tokens={args.max_tokens}")
+    if args.temperature is not None:
+        v.append(f"temperature={args.temperature}")
     if args.prefix_caching != "auto":
         v.append(f"pc={args.prefix_caching}")
     return ",".join(v)
@@ -120,7 +122,7 @@ def make_model(args, models_cfg):
         return FakeModel(name=args.model, prefix_caching=pc)
     from .models import VLLMModel
     return VLLMModel(args.model, models_cfg["models"][args.model], models_cfg["defaults"],
-                     greedy=args.greedy, seed=args.seed, prefix_caching=pc)
+                     greedy=args.greedy, seed=args.seed, prefix_caching=pc, temperature=args.temperature)
 
 
 def fake_answer(probe, entry, call):
@@ -143,6 +145,8 @@ def main(argv=None):
                     help="thinking budget N (truncate-and-close); 0 = close thinking at once (thinking models)")
     ap.add_argument("--max-tokens", type=int, default=None,
                     help="override the model's max_tokens from models.yaml (recorded in the variant)")
+    ap.add_argument("--temperature", type=float, default=None,
+                    help="sampling temperature (not with --greedy); the card's other sampling settings are kept")
     ap.add_argument("--items-from", default=None,
                     help="only the items named by the row keys in this file (see load_items)")
     ap.add_argument("--tf-mode", choices=TF_MODES, default=None)
@@ -159,6 +163,8 @@ def main(argv=None):
                     help="vLLM prefix caching; auto = vLLM default (on in 0.11 V1)")
     args = ap.parse_args(argv)
 
+    if args.greedy and args.temperature is not None:
+        sys.exit("--temperature applies to sampling; drop --greedy")
     models_cfg = yaml.safe_load(open(args.models_config))
     probes_cfg = yaml.safe_load(open(args.probes_config))["probes"][args.probe]
     if args.tf_mode is None:
