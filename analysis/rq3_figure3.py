@@ -20,7 +20,8 @@ Finer directions (Adversarial B boxes):
               used as a covariate for the default probe
 
 Outcomes: correct (tolerant parse, token-limit rule: a truncated object is wrong) for every object, and
-B=A for B boxes (truncated B boxes are left out, since a cut call has no label).
+B=A for B boxes (truncated B boxes are left out, since a cut call has no label). Every fit is repeated with
+the strict (official moh) parse as a robustness check; the figures use the tolerant parse.
 
 Models: logistic regression fitted by GEE (binomial, logit link, exchangeable working correlation) with the
 picture as the group (split + PNG stem, so the AAAAB and BAAAA versions of a picture and its five boxes
@@ -96,13 +97,13 @@ def load_frequency(path):
     return out
 
 
-def build_table(cells, entries, sim, freq):
-    """One dict per (model, probe, object)."""
+def build_table(cells, entries, sim, freq, parser="tolerant"):
+    """One dict per (model, probe, object), with categories from the given parser."""
     rows = []
-    for (model, probe, split, sub, parser), cell in cells.items():
-        if parser != "tolerant":
+    for (model, probe, split, sub, prs), cell in cells.items():
+        if prs != parser:
             continue
-        single = cells.get((model, "single", split, sub, "tolerant"), {})
+        single = cells.get((model, "single", split, sub, parser), {})
         for (idx, img), cats in cell.items():
             e = entries[(split, sub, idx)]
             geo, boxes, diag = geometry(e)
@@ -206,7 +207,9 @@ def main(argv=None):
         for sub, fn in rq3.JSON_FILES.items():
             for i, e in enumerate(json.load(open(os.path.join(args.rope_dir, split, fn)))):
                 entries[(split, sub, i)] = e
-    df = pd.DataFrame(build_table(cells, entries, load_similarity(args.similarity), load_frequency(args.frequency)))
+    sim, freq = load_similarity(args.similarity), load_frequency(args.frequency)
+    df = pd.DataFrame(build_table(cells, entries, sim, freq, "tolerant"))
+    df_strict = pd.DataFrame(build_table(cells, entries, sim, freq, "strict"))
     models = [m for m in rq3.MODELS if m in set(df.model)]
     os.makedirs(args.out_dir, exist_ok=True)
     # covariates do not depend on the model: one line per object
@@ -215,12 +218,30 @@ def main(argv=None):
     df[obj_cols].drop_duplicates(["split", "subset", "entry_idx", "box"]).sort_values(
         ["split", "subset", "entry_idx", "box"]).to_csv(os.path.join(args.out_dir, "rq3_covariates.csv"),
                                                          index=False, float_format="%.6g")
+    for d_ in (df, df_strict):
+        # log10 frequency, z-scored within each source over the objects that have a count
+        d_["lfreq"] = np.log10(d_["freq"])
+        d_["freq_z"] = d_.groupby("source")["lfreq"].transform(lambda v: (v - v.mean()) / v.std())
     person = df["gold"] == "person"  # the most frequent class of both sources
-    # log10 frequency, z-scored within each source over the objects that have a count
-    df["lfreq"] = np.log10(df["freq"])
-    df["freq_z"] = df.groupby("source")["lfreq"].transform(lambda v: (v - v.mean()) / v.std())
 
     # ---------------------------------------------------------------- regressions
+    results = run_fits(df, models)
+    results_strict = run_fits(df_strict, models)
+    with open(os.path.join(args.out_dir, "rq3_regression.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["parser", "outcome", "model", "probe", "sample", "term", "odds_ratio", "ci_lo", "ci_hi", "p", "n",
+                    "groups"])
+        for parser, res in (("tolerant", results), ("strict", results_strict)):
+            for r in res:
+                o, m, p, s = [x.strip() for x in r["fit"].split("|")]
+                w.writerow([parser, o, m, p, s, r["term"], f"{r['or']:.4f}", f"{r['lo']:.4f}", f"{r['hi']:.4f}",
+                            f"{r['p']:.3g}", r["n"], r["groups"]])
+    _figures_and_report(df, person, models, results, results_strict, paths, args, plt)
+
+
+def run_fits(df, models):
+    """Every regression of one parser's table."""
+    person = df["gold"] == "person"
     results = []
     base = "z_lsize + rank + z_centre + C(subset) + C(split) + C(source)"
     for m in models:
@@ -250,15 +271,11 @@ def main(argv=None):
             if p == "default":
                 results += fit(b[b["single_correct"].notna()], fb.replace("b_eq_a ~ ", "b_eq_a ~ single_correct + "),
                                f"B=A | {m} | {p} | B boxes, with single-object correctness")
-    with open(os.path.join(args.out_dir, "rq3_regression.csv"), "w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["outcome", "model", "probe", "sample", "term", "odds_ratio", "ci_lo", "ci_hi", "p", "n", "groups"])
-        for r in results:
-            o, m, p, s = [x.strip() for x in r["fit"].split("|")]
-            w.writerow([o, m, p, s, r["term"], f"{r['or']:.4f}", f"{r['lo']:.4f}", f"{r['hi']:.4f}", f"{r['p']:.3g}",
-                        r["n"], r["groups"]])
+    return results
 
-    # ---------------------------------------------------------------- figures
+
+def _figures_and_report(df, person, models, results, results_strict, paths, args, plt):
+    # ---------------------------------------------------------------- figures (tolerant parse)
     fig, axes = plt.subplots(1, 4, figsize=(18, 4.6), sharey=True)
     binned(axes[0], df, "size", "correct", models, rq3.PROBES, log=True, xlabel="box area / image area (log10)")
     binned(axes[1], df, "rank", "correct", models, rq3.PROBES, discrete=True, xlabel="area rank among the 5 boxes (1 = largest)")
@@ -297,12 +314,24 @@ def main(argv=None):
     shown = ("z_lsize", "rank", "z_centre", "z_lfreq", "single_correct", "z_sim_ab", "z_gap_ab")
     names = {"z_lsize": "size (log)", "rank": "area rank", "z_centre": "centre distance", "z_lfreq": "frequency (log)",
              "single_correct": "correct alone", "z_sim_ab": "A-B similarity", "z_gap_ab": "B-A gap"}
+    print_tables(results, shown, names, {"correct": "(a) Correct", "B=A": "(b) B labelled A (uncut B boxes)"})
+    print("`*`: p < 0.05 (Wald, cluster-robust; not adjusted for multiple fits).\n")
+    print("## Strict parse (robustness)\n")
+    print("The same fits with correctness and B=A read from ROPE's official (strict) parser instead of the tolerant "
+          "one. Truncated objects are wrong and truncated B boxes are left out, as above. The figures use the "
+          "tolerant parse only.\n")
+    print_tables(results_strict, shown, names, {"correct": "(c) Correct, strict parse",
+                                                "B=A": "(d) B labelled A (uncut B boxes), strict parse"})
+    print("`*`: p < 0.05 (Wald, cluster-robust; not adjusted for multiple fits).\n")
+
+
+def print_tables(results, shown, names, titles):
     fits = []
     for r in results:
         if r["fit"] not in fits:
             fits.append(r["fit"])
     for outcome in ("correct", "B=A"):
-        print(f"## {'(a) Correct' if outcome == 'correct' else '(b) B labelled A (uncut B boxes)'}\n")
+        print(f"## {titles[outcome]}\n")
         cols = [t for t in shown if any(r["term"] == t and r["fit"].startswith(outcome) for r in results)]
         print("| model | probe | sample | n (groups) | " + " | ".join(names[c] for c in cols) + " |")
         print("|---|---|---|---|" + "---|" * len(cols))
@@ -322,7 +351,6 @@ def main(argv=None):
                     cells_.append("-")
             print(f"| {m} | {p} | {s} | {any_r['n']} ({any_r['groups']}) | " + " | ".join(cells_) + " |")
         print()
-    print("`*`: p < 0.05 (Wald, cluster-robust; not adjusted for multiple fits).\n")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ This folder holds analysis output only. No model was run for it.
 | `rq3_paired.md`, `rq3_paired.csv` | paired tests of each error category: reasoning vs non-reasoning version, and single vs default (section "Paired tests") | `analysis/rq3_paired.py` |
 | `rq3_figure3.png` | Figure 3: accuracy by box size, area rank, distance from the image centre and class frequency | `analysis/rq3_figure3.py` |
 | `rq3_figure3_finer.png` | finer directions 1-3: B=A by A-B class similarity, B-A box gap, B's single-object correctness and B size | `analysis/rq3_figure3.py` |
-| `rq3_figure3.md`, `rq3_regression.csv` | grouped logistic regressions behind Figure 3 (every coefficient in the CSV) | `analysis/rq3_figure3.py` |
+| `rq3_figure3.md`, `rq3_regression.csv` | grouped logistic regressions behind Figure 3, tolerant and (as a robustness check) strict parse; every coefficient in the CSV, with a `parser` column | `analysis/rq3_figure3.py` |
 | `rq3_covariates.csv` | the covariates of every object (25,815 lines; model-independent) | `analysis/rq3_figure3.py` |
 | `class_frequency.csv` | training-set frequency of each candidate class (COCO 2017 train; ADE20K from the 150-class scene-parsing table) | `analysis/rq3_class_frequency.py` |
 | `hand_check_sample.jsonl` | the 100 errors drawn for the hand check (finer direction 4) | `analysis/rq3_hand_check.py sample` |
@@ -230,6 +230,8 @@ Logistic regressions are fitted by GEE (binomial, exchangeable working correlati
    - The positive effect comes from COCO, where person is 33% of the objects and fills the top frequency quintile (COCO alone: OR 1.17 to 1.61 in seven of eight fits). On ADE20K objects alone frequency has almost no effect (OR 0.96 to 1.08; one fit of eight significant).
    - With 53 COCO and 46 counted ADE classes, frequency is close to class identity, and the regressions do not model clustering by class. The figure's frequency panel leaves person out.
 4. **Under `default`, the strongest predictor is whether the model gets the object right when asked alone** (OR 9.7 for MiMo-SFT, 11.8 for MiMo-RL, 15.4 for Qwen-Thinking and 78.4 for Qwen-Instruct).
+
+**Strict parse.** Every fit above (and every B=A fit below) was repeated with correctness and B=A read from the official strict parser (sections (c) and (d) of `rq3_figure3.md`). Of the 232 coefficients of the covariates shown in these tables, none changes direction. Seven cross p = 0.05, all for MiMo-RL, whose `single` answers the strict parser often cannot read (`\boxed{class}`): six are the size term (for example `single`, all objects: 1.00 tolerant, 0.94 strict) and one is area rank in the ADE-only fit. The conclusions above hold under both parsers.
 
 ## Finer directions 1-3 (`rq3_figure3_finer.png`)
 
