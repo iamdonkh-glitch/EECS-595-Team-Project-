@@ -1,0 +1,117 @@
+data_source,class,in_seen_list,in_unseen_list,train_instances,train_images,train_images_total,matched_name
+COCO,apple,1,1,5851,1586,118287,apple
+COCO,backpack,1,1,8720,5528,118287,backpack
+COCO,banana,1,1,9458,2243,118287,banana
+COCO,bench,1,1,9838,5570,118287,bench
+COCO,bicycle,1,1,7113,3252,118287,bicycle
+COCO,bird,1,1,10806,3237,118287,bird
+COCO,boat,1,1,10759,3025,118287,boat
+COCO,book,1,1,24715,5332,118287,book
+COCO,bottle,1,1,24342,8501,118287,bottle
+COCO,bowl,1,1,14358,7111,118287,bowl
+COCO,broccoli,1,1,7308,1939,118287,broccoli
+COCO,bus,1,1,6069,3952,118287,bus
+COCO,cake,1,1,6353,2925,118287,cake
+COCO,car,1,1,43867,12251,118287,car
+COCO,carrot,1,1,7852,1683,118287,carrot
+COCO,cell phone,1,1,6434,4803,118287,cell phone
+COCO,chair,1,1,38491,12774,118287,chair
+COCO,clock,1,1,6334,4659,118287,clock
+COCO,couch,1,0,5779,4423,118287,couch
+COCO,cow,1,1,8147,1968,118287,cow
+COCO,cup,1,1,20650,9189,118287,cup
+COCO,dining table,1,1,15714,11837,118287,dining table
+COCO,dog,1,1,5508,4385,118287,dog
+COCO,donut,1,1,7179,1523,118287,donut
+COCO,elephant,1,1,5513,2143,118287,elephant
+COCO,giraffe,0,1,5131,2546,118287,giraffe
+COCO,handbag,1,1,12354,6841,118287,handbag
+COCO,horse,1,0,6587,2941,118287,horse
+COCO,kite,1,1,9076,2261,118287,kite
+COCO,knife,1,1,7770,4326,118287,knife
+COCO,motorcycle,1,1,8725,3502,118287,motorcycle
+COCO,orange,1,1,6399,1699,118287,orange
+COCO,person,1,1,262465,64115,118287,person
+COCO,pizza,1,1,5821,3166,118287,pizza
+COCO,potted plant,1,1,8652,4452,118287,potted plant
+COCO,remote,1,1,5703,3076,118287,remote
+COCO,sheep,1,1,9509,1529,118287,sheep
+COCO,sink,1,1,5610,4678,118287,sink
+COCO,skateboard,1,0,5543,3476,118287,skateboard
+COCO,skis,1,1,6646,3082,118287,skis
+COCO,spoon,1,1,6165,3529,118287,spoon
+COCO,sports ball,1,1,6347,4262,118287,sports ball
+COCO,suitcase,1,1,6192,2402,118287,suitcase
+COCO,surfboard,1,1,6126,3486,118287,surfboard
+COCO,tennis racket,0,1,4812,3394,118287,tennis racket
+COCO,tie,1,1,6496,3810,118287,tie
+COCO,traffic light,1,1,12884,4139,118287,traffic light
+COCO,truck,1,1,9973,6127,118287,truck
+COCO,tv,1,1,5805,4561,118287,tv
+COCO,umbrella,1,1,11431,3968,118287,umbrella
+COCO,vase,1,1,6613,3593,118287,vase
+COCO,wine glass,1,1,7913,2533,118287,wine glass
+COCO,zebra,0,1,5303,1916,118287,zebra
+ADE,apron,0,1,,,,
+ADE,arm,1,1,,,,
+ADE,armchair,1,0,,1172,,armchair
+ADE,bag,0,1,,531,,bag
+ADE,balcony,0,1,,,,
+ADE,base,0,1,,411,,base;pedestal;stand
+ADE,bed,1,0,,1906,,bed
+ADE,book,1,1,,1112,,book
+ADE,bottle,1,1,,965,,bottle
+ADE,box,1,1,,1440,,box
+ADE,brand,0,1,,418,,trade;name;brand;name;brand;marque
+ADE,building,1,1,,6046,,building;edifice
+ADE,cabinet,1,1,,2874,,cabinet
+ADE,car,1,1,,3164,,car;auto;automobile;machine;motorcar
+ADE,ceiling,1,1,,6604,,ceiling
+ADE,chair,1,1,,3261,,chair
+ADE,column,1,1,,800,,column;pillar
+ADE,curtain,1,1,,2149,,curtain;drape;drapery;mantle;pall
+ADE,cushion,1,1,,1453,,cushion
+ADE,door,1,1,,6666,,door;double;door
+ADE,drawer,1,1,,,,
+ADE,fence,1,0,,1386,,fence;fencing
+ADE,floors,1,0,,,,
+ADE,flower,1,1,,1309,,flower
+ADE,flowerpot,0,1,,1193,,pot;flowerpot
+ADE,food,0,1,,116,,food;solid;food
+ADE,glass,1,1,,504,,glass;drinking;glass
+ADE,grass,1,1,,2423,,grass
+ADE,handle,1,1,,,,
+ADE,head,1,1,,,,
+ADE,lamp,1,0,,3089,,lamp
+ADE,leg,1,1,,,,
+ADE,license plate,0,1,,,,
+ADE,light,1,1,,2510,,light;light;source
+ADE,light source,1,0,,,,
+ADE,mirror,1,1,,1847,,mirror
+ADE,mountain,1,1,,1691,,mountain;mount
+ADE,pane,1,0,,,,
+ADE,person,1,1,,5075,,person;individual;someone;somebody;mortal;soul
+ADE,picture,1,1,,3296,,painting;picture
+ADE,pillow,1,1,,930,,pillow
+ADE,plant,1,1,,3999,,plant;flora;plant;life
+ADE,plate,1,1,,570,,plate
+ADE,pole,1,1,,1003,,pole
+ADE,pot,1,0,,395,,toilet;can;commode;crapper;pot;potty;stool;throne
+ADE,price tag,0,1,,,,
+ADE,rim,0,1,,,,
+ADE,road,1,0,,4023,,road;route
+ADE,rock,1,1,,781,,rock;stone
+ADE,roof,0,1,,,,
+ADE,seat,1,0,,1292,,seat
+ADE,shelf,1,1,,1516,,shelf
+ADE,shutter,0,1,,,,
+ADE,sign,1,1,,2650,,signboard;sign
+ADE,sofa,1,0,,1191,,sofa;couch;lounge
+ADE,spotlight,1,0,,,,
+ADE,streetlight,1,0,,1989,,streetlight;street;lamp
+ADE,table,1,1,,4269,,table
+ADE,tree,1,1,,6678,,tree
+ADE,vase,1,1,,1282,,vase
+ADE,wheel,1,1,,347,,bicycle;bike;wheel;cycle
+ADE,window,1,1,,4688,,windowpane;window
+ADE,windshield,0,1,,,,
