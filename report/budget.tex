@@ -1,0 +1,60 @@
+% Thinking budget and think-answer consistency (RQ2), Zhongqi Huang. DRAFT, 2026-12-01: method text final;
+% results marked \tbd wait for the MiMo sweep runs and the hand check. Numbers come from
+% results/rq2-budget/ via analysis/budget_curve.py (Figure 2, budget table), analysis/think_answer.py and
+% analysis/hand_check_score.py (Table 2), and analysis/trace_shape.py (length and order).
+% Needs \usepackage{xcolor,booktabs,graphicx} and the proposal's references.bib.
+\providecommand{\tbd}{\textcolor{red}{TBD}}
+
+\section{Thinking budget and think--answer consistency}
+\label{sec:budget}
+
+The forcing probes (Section~\ref{sec:forcing}) change what the model is told; this section changes how
+long it may think, and asks where in the reasoning the A label for B is decided. If longer reasoning
+corrects inertia, B=A should fall as the thinking budget grows; if it amplifies inertia, B=A should rise.
+
+\paragraph{Budget sweep.} We run the three models that reason (MiMo-SFT, MiMo-RL, Qwen-Thinking) with
+the official multi-object prompt on all 502 Adversarial images in both orders and, as a control where no
+inertia is possible, on all 558 Heterogeneous images (the plan named 500; using all of them avoids
+choosing which 58 to drop). The thinking budget is set to 0, 128, 512, 2{,}048 or 8{,}192 tokens by \emph{truncate and
+close}: generation stops at the budget, the harness appends Qwen3's early-stop sentence and
+\texttt{</think>}, and the model then answers within 128 tokens. A trace that ends on its own before the
+budget is kept as it is. Budget 0 closes the think block before any thinking token, and 8{,}192 is the
+\texttt{max\_tokens} of the RQ1 runs, closed by force so that every call answers. For the two MiMo
+models we also run the \texttt{/no\_think} switch as a check on budget 0. As a reference we show each
+model's RQ1 Default run, where a call that reaches 8{,}192 tokens has no answer and is scored wrong. All
+sweep runs are greedy and ran on NVIDIA L40S GPUs; the RQ1 runs ran on A40 (MiMo) and H100
+(Qwen-Thinking) GPUs, so the reference point also differs in hardware.
+
+\paragraph{Measures.} For each B we record whether it is named correctly and whether it is labelled A,
+and for Heterogeneous items the per-object accuracy. We follow the shared protocol (tolerant parser, a
+call ending at a token limit is wrong and never A, bootstrap 95\% CIs over images). Each budget is
+compared with 8{,}192 on the same B objects with an exact McNemar test.
+
+\paragraph{Think--answer consistency.} For every Adversarial call of the RQ1 Default runs we read from
+the trace the class it gives B: we find each mention of B's box (``obj5'', ``box 5'', ``the fifth red
+box'', a list item ``5.''; ranges such as ``obj1 to obj5'' do not count), take the last candidate class
+named between that mention and the end of its line or the next box mention, and call the reading of the
+last such mention the trace's \emph{final} reading and that of the first its \emph{first} reading. We
+then compare the final reading with the answer. A call cut at the token limit has no answer and is kept
+apart. % CHECK before submission: true only once the hand check (rq2_hand_check/) is done and scored.
+To measure the reading rule, one of us read 150 traces, a sample stratified by model and
+group, without seeing the automatic reading, the answer or the gold label, and wrote down the class
+each trace finally gives B. We report the rule's accuracy weighted by each group's share of the data.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/budget_fig2.pdf}
+\caption{B accuracy, B labelled A, and per-object accuracy on Heterogeneous items (control) by thinking
+budget, truncate and close, greedy. Rows: Seen and Unseen. Whiskers: 95\% bootstrap CIs over images.
+Hollow squares: MiMo with \texttt{/no\_think}. Hollow diamonds: the RQ1 Default run with an 8{,}192-token
+cap and no forced close (cut calls wrong; A40/H100 GPUs). \tbd}
+\label{fig:budget}
+\end{figure*}
+
+\paragraph{Results: budget.} \tbd
+
+\paragraph{Results: think--answer consistency.} \tbd
+
+\paragraph{Thinking length and box order.} \tbd
+
+\paragraph{Cut calls with a larger limit.} \tbd
