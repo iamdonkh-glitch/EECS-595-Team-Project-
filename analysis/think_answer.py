@@ -26,8 +26,9 @@ talks itself into A).
 
 Usage:
   python analysis/think_answer.py [--out-dir DIR] [--sample N] [--seed S] file.jsonl [...] > table2.md
-Writes DIR/think_answer_rows.jsonl (one line per B object) and, with --sample, DIR/hand_check.csv and
-DIR/hand_check.html (N items stratified by model and group, for the hand check).
+Writes DIR/think_answer_rows.jsonl (one line per B object) and, with --sample, DIR/hand_check.csv,
+DIR/hand_check.html and DIR/hand_check_items.json (N items stratified by model and group, for the
+hand check; the JSON feeds the hand-check page).
 """
 import argparse
 import csv
@@ -141,6 +142,7 @@ def b_rows(path):
         first, final, n_m, readings = read_b(trace, k, cands)
         yield {
             "key": r["key"], "model": r["model"], "split": r["split"], "order": r["subset"],
+            "data_source": r["data_source"],
             "budget": r.get("budget"), "forced_close": r["forced_close"][0], "cut": cut,
             "b_box": k, "gold_b": gold5[k - 1], "a_class": a_cls, "answer_b": ans, "answer_ok": ans_ok,
             "answer_is_a": ans == a_cls, "trace_first": first, "trace_final": final, "b_mentions": n_m,
@@ -219,6 +221,13 @@ def write_hand_check(picked, out_dir):
                      f"<pre>{tr}</pre><p class='meta'>Answer: {html.escape(r['answer_text'][:300])}</p>")
     with open(os.path.join(out_dir, "hand_check.html"), "w") as f:
         f.write("\n".join(parts))
+    items = [{"i": i, "key": r["key"], "model": r["model"], "split": r["split"], "order": r["order"],
+              "box": r["b_box"], "cands": sorted(candidates(r["split"], r["data_source"])),
+              "auto": r["trace_final"], "group": r["group"], "trace": r["trace"],
+              "answer_b": r["answer_b"], "answer_text": r["answer_text"][:400],
+              "gold_b": r["gold_b"], "a_class": r["a_class"]} for i, r in enumerate(picked, 1)]
+    with open(os.path.join(out_dir, "hand_check_items.json"), "w") as f:
+        json.dump(items, f, ensure_ascii=False)
 
 
 def main():
