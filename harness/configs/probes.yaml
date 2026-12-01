@@ -13,5 +13,6 @@ probes:
   # one-shot teacher_forcing asks B the same way: AAAAB gives 1-4 (gold), asks 5; BAAAA gives 2-5, asks 1.
   # no_think is a flag (--no-think, MiMo 2508 only), run with default and single.
 
-# Budget sweep: pass --budget N to any probe (truncate-and-close). suggested values:
-budget_sweep: [256, 512, 1024, 2048]
+# Budget sweep: pass --budget N to any probe (truncate-and-close; 0 = close thinking at once).
+# RQ2 sweep values (8192 = the max_tokens cap, closed by force so every call answers):
+budget_sweep: [0, 128, 512, 2048, 8192]

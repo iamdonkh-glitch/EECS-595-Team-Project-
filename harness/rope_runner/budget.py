@@ -20,11 +20,14 @@ EARLY_STOP = ("\n\nConsidering the limited time by the user, I have to give the 
 def run_calls(model, prompts, images, max_tokens, budget=None, answer_max_tokens=128):
     """prompts: rendered chat strings. Returns one dict per prompt with raw_output, trace_text,
     stripped_answer, think_closed, forced_close, thinking_tokens, answer_tokens, finish_reason,
-    prompt_tokens, cached_tokens (summed over the call and its continuation, if any)."""
-    first = model.generate(prompts, images, budget if budget else max_tokens)
+    prompt_tokens, cached_tokens (summed over the call and its continuation, if any).
+    budget=None means no budget; budget=0 closes thinking before any thinking token."""
     prefilled = [p.rstrip().endswith(THINK_OPEN) for p in prompts]
+    if budget == 0:
+        return _zero_budget(model, prompts, images, prefilled, answer_max_tokens)
+    first = model.generate(prompts, images, budget if budget is not None else max_tokens)
     cont_idx, cont_prompts, cont_images, forced = [], [], [], {}
-    if budget:
+    if budget is not None:
         for i, (text, _, fin, *_rest) in enumerate(first):
             if fin != "length":
                 continue
@@ -65,5 +68,26 @@ def run_calls(model, prompts, images, max_tokens, budget=None, answer_max_tokens
             "finish_reason": f2 or f1,
             "prompt_tokens": sum(pt) if pt else None,
             "cached_tokens": sum(ct) if ct else None,
+        })
+    return rows
+
+
+def _zero_budget(model, prompts, images, prefilled, answer_max_tokens):
+    """NEW. Budget 0 (thinking models only): no thinking token is generated. The think block is
+    opened (unless the chat template prefilled it, as Qwen3-VL-Thinking's does) and closed at
+    once with the same early-stop phrase as a forced close at budget N, so budgets differ only in
+    the length of the trace. The model then answers within answer_max_tokens. vLLM cannot
+    generate 0 tokens, which is why this is a separate path."""
+    heads = [("" if pf else THINK_OPEN) + EARLY_STOP for pf in prefilled]
+    gens = model.generate([p + h for p, h in zip(prompts, heads)], images, answer_max_tokens)
+    rows = []
+    for h, g in zip(heads, gens):
+        t, n, fin = g[:3]
+        rows.append({
+            "raw_output": h + t, "trace_text": "", "stripped_answer": strip_think(t)[1],
+            "think_closed": True, "forced_close": True,
+            "thinking_tokens": 0, "answer_tokens": n, "finish_reason": fin,
+            "prompt_tokens": g[3] if len(g) > 3 else None,
+            "cached_tokens": g[4] if len(g) > 4 else None,
         })
     return rows
