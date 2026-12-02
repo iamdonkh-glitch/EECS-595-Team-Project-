@@ -114,5 +114,8 @@ in 78--96\% of traces, so B is usually labelled with four A labels already in co
 reasoning. In 48\% (MiMo-RL), 73\% (MiMo-SFT) and 74\% (Qwen-Thinking) of the 1{,}616 cut traces, the last
 200 characters occur at least twice more in the 4{,}000 before them; no trace that finished on its own
 after more than 2{,}000 tokens does. Counting tails that compress to under 16\% as well, 67--88\% of cut
-traces loop, against 2--7\% of long finished ones. A sample of 20 cut calls per model and split rerun with
-a 24{,}576-token limit \tbd.
+traces loop, against 2--7\% of long finished ones. Rerunning a random sample of 20 cut calls per model and
+split (120 in all) with a 24{,}576-token limit confirms this: one call finishes between 8{,}192 and
+24{,}576 tokens, 79 are cut again, and 40 end before 8{,}192 tokens because the fresh greedy run on
+another GPU took a different path. More tokens would not rescue the cut calls; the Default deficit they
+cause in RQ1 is a looping failure, not a short limit.

@@ -59,7 +59,7 @@ def main():
     stat = defaultdict(Counter)
     rq1 = {}
     for r in rows(args.rq1):
-        rq1[r["key"].split("|", 3)[3]] = r
+        rq1[(r["model"], r["key"].split("|", 3)[3])] = r  # same item, per model
         tr = r["trace_text"][0] or ""
         if r["finish_reason"][0] == "length":
             g = "cut at 8,192"
@@ -94,7 +94,7 @@ def main():
         adv = b_ok = b_a = 0
         for r in rr:
             done = r["finish_reason"][0] != "length"
-            old = rq1.get(r["key"].split("|", 3)[3])
+            old = rq1.get((r["model"], r["key"].split("|", 3)[3]))
             looped = bool(old) and (verbatim_loop(old["trace_text"][0] or "") or repetitive(old["trace_text"][0] or ""))
             if not done:
                 again += 1; again_loop += looped

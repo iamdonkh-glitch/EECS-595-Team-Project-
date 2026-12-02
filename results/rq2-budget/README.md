@@ -2,7 +2,7 @@
 
 Zhongqi Huang's runs and analyses for the thinking-budget sweep (Figure 2), think-answer consistency (Table 2) and finer directions 1 and 3. The sweep files are in each model's folder (`results/<model>/budget_*.jsonl`); the tables and the figure built from them are here. Every number below comes from these files and the RQ1 default files named under "Inputs".
 
-**Status (2026-12-01).** The sweep and its figure are final. Table 2's automatic reading has not been checked by hand yet: `hand_check_sample.csv` lists the 150 items, and the check's accuracy will be added here. Finer direction 2 (cut calls with a larger limit) is running; finer direction 4 (sampling) is not run yet.
+**Status (2026-12-01).** The sweep, its figure and finer directions 1–3 are final. Table 2's automatic reading has not been checked by hand yet: `hand_check_sample.csv` lists the 150 items, and the check's accuracy will be added here. Finer direction 4 (sampling) is not run yet.
 
 ## What was run
 
@@ -18,7 +18,7 @@ Each model and split ran at thinking budgets 0, 128, 512, 2048 and 8192 with tru
 | model revisions | as in `harness/README.md` |
 | per call | `--greedy --chunk 128`, prefix caching `auto`, `answer_max_tokens` 128 |
 
-Each job ran `scripts/sweep.sbatch` (one model and split; each budget is one call of `harness/scripts/run.sbatch` with `PROBES=default SUBSETS="AAAAB BAAAA heterogenous" EXTRA="--chunk 128 --budget N"`):
+Each job ran `harness/scripts/rq2_sweep.sbatch` (one model and split; each budget is one call of `harness/scripts/run.sbatch` with `PROBES=default SUBSETS="AAAAB BAAAA heterogenous" EXTRA="--chunk 128 --budget N"`):
 
 | job | model | split | start (2026-12-01) | elapsed |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ Each job ran `scripts/sweep.sbatch` (one model and split; each budget is one cal
 
 | file | contents | made by |
 |---|---|---|
-| `../<model>/budget_<model>_<split>_b<N>.jsonl` | sweep rows, one per item, for N in 0, 128, 512, 2048, 8192 | `scripts/sweep.sbatch` |
+| `../<model>/budget_<model>_<split>_b<N>.jsonl` | sweep rows, one per item, for N in 0, 128, 512, 2048, 8192 | `harness/scripts/rq2_sweep.sbatch` |
 | `../<model>/budget_<model>_<split>_nothink.jsonl` | MiMo with `/no_think` | same |
 | `budget_tables.md`, `budget_table2.csv` | B accuracy, B = A and the control by budget, with CIs, thinking tokens used, forced and cut shares, uncut-only rates, and McNemar tests against 8192 | `analysis/budget_curve.py` |
 | `budget_fig2.png`, `budget_fig2.pdf` | Figure 2 (also in `report/figures/`) | same |
@@ -79,8 +79,17 @@ Larger budgets change B = A little, although many traces run past 512 tokens (me
 
 **6. Most cut calls are stuck in a loop (finer direction 2, `cut_calls.md`).** Of the 1,616 RQ1 Default calls cut at 8,192 tokens, the trace ends in a verbatim loop (the last 200 characters occur at least twice more in the 4,000 before them) in 48.3% (MiMo-RL), 72.9% (MiMo-SFT) and 74.1% (Qwen-Thinking); no trace that finished on its own after more than 2,000 tokens does. Adding tails that compress to under 16%, 67–88% of cut traces loop, against 2–7% of long finished ones.
 
+A rerun confirms it. Rerunning all 1,616 cut calls with `--max-tokens 24576` was stopped after 40 minutes (jobs 28285263–28285265): the looping calls run to the new limit, and vLLM estimated 8–10 hours per model and split on an L40S. Instead, 20 random cut calls per model and split (120 in all; files `../<model>/finer2s_<model>_<split>.jsonl`, jobs 28285533–28285535, `harness/scripts/rq2_finer2_sample.sbatch`, `--chunk 8 --max-tokens 24576 --items-from <sampled keys>`, `max_model_len` 32,768, L40S) were rerun:
+
+| model | n | ends before 8,192 | ends 8,192–24,576 | cut again (of which the RQ1 trace looped) |
+|---|---|---|---|---|
+| MiMo-VL-7B-SFT | 40 | 15 | 0 | 25 (23) |
+| MiMo-VL-7B-RL | 40 | 12 | 1 | 27 (17) |
+| Qwen3-VL-8B-Thinking | 40 | 13 | 0 | 27 (20) |
+
+One call of 120 uses the extra tokens to finish. A rerun that ends before 8,192 tokens is a fresh greedy generation on another GPU type that took a different path, not a use of the extra tokens. So the Default deficit from cut calls in RQ1 is a looping failure, not a short limit.
+
 ## Not done yet
 
 - Hand check of the automatic reading (150 items; `hand_check_sample.csv`).
-- Finer direction 2, rerun: rerunning all 1,616 cut calls with `--max-tokens 24576` was stopped after 40 minutes (jobs 28285263–28285265): the looping calls run to the new limit, and vLLM estimated 8–10 hours per model and split on an L40S. Instead, 20 random cut calls per model and split (`runs/rq2/finer2_keys/sample_*`) are rerun with the same limit (jobs 28285533–28285535, `--chunk 8`).
 - Finer direction 4: five samples per Adversarial item at temperature 0.7 (`--temperature`, added in `a33d168`).
