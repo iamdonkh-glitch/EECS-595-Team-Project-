@@ -5,8 +5,10 @@ Part 1 (all cut calls): does the trace end in a loop? Two tests on the trace's t
   repetitive     the last 3,000 characters compress (zlib, level 9) to under 16% of their size.
 Long traces that finished on their own (over 2,000 thinking tokens) are the reference.
 Part 2 (rerun sample, if given): 20 random cut calls per model and split redone with
---max-tokens 24576 (3x). Reports how many now finish, their per-object accuracy and, on
-Adversarial items, B accuracy and B = A.
+--max-tokens 24576 (3x). The rerun is a fresh greedy generation on another GPU type, and greedy
+text is not identical across GPUs, so a rerun that ends before 8,192 tokens took a different path
+rather than using the extra tokens. Reports, per model, reruns that end before 8,192 tokens, between
+8,192 and 24,576, or are cut again; per-object accuracy; and B accuracy and B = A on Adversarial items.
 
 Usage: python analysis/cut_calls.py --rq1 RQ1_DEFAULT_FILES... [--rerun FINER2S_FILES...] > cut_calls.md
 """
@@ -76,10 +78,11 @@ def main():
     if not args.rerun:
         return
     print("\n## 2. Rerun of a sample with max_tokens 24,576\n")
-    print("20 random cut calls per model and split (seed: model and split), greedy, L40S. 'Finished' = the call ended "
-          "before 24,576 tokens; accuracy counts objects of calls that are still cut as wrong. Loop status is that of the RQ1 trace.\n")
-    print("| model | n | finished % | finished, RQ1 trace looped | finished, RQ1 trace did not loop | per-object acc. % | Adversarial n | B acc. % | B = A % |")
-    print("|---|---|---|---|---|---|---|---|---|")
+    print("20 random cut calls per model and split (seed: model and split), greedy, L40S. Ends before 8,192 = the fresh "
+          "generation took another path (GPU nondeterminism); 8,192-24,576 = it used the extra tokens; cut again = still "
+          "running at 24,576. Accuracy counts objects of calls cut again as wrong. Loop status is that of the RQ1 trace.\n")
+    print("| model | n | ends < 8,192 | ends 8,192–24,576 | cut again | cut again, RQ1 trace looped | per-object acc. % | Adversarial n | B acc. % | B = A % |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     by = defaultdict(list)
     for r in rows(args.rerun):
         by[r["model"]].append(r)
@@ -87,17 +90,18 @@ def main():
         rr = by.get(m)
         if not rr:
             continue
-        fin = loop_fin = loop_n = noloop_fin = noloop_n = ok = nobj = 0
+        early = late = again = again_loop = ok = nobj = 0
         adv = b_ok = b_a = 0
         for r in rr:
             done = r["finish_reason"][0] != "length"
-            fin += done
             old = rq1.get(r["key"].split("|", 3)[3])
             looped = bool(old) and (verbatim_loop(old["trace_text"][0] or "") or repetitive(old["trace_text"][0] or ""))
-            if looped:
-                loop_n += 1; loop_fin += done
+            if not done:
+                again += 1; again_loop += looped
+            elif r["thinking_tokens"][0] < 8192:
+                early += 1
             else:
-                noloop_n += 1; noloop_fin += done
+                late += 1
             ok += sum(bool(f) and done for f in r["tolerant_correct_flags"]); nobj += len(r["tolerant_correct_flags"])
             if r["subset"] in ("AAAAB", "BAAAA"):
                 k = 5 if r["subset"] == "AAAAB" else 1
@@ -106,7 +110,7 @@ def main():
                 adv += 1
                 b_ok += bool(r["tolerant_correct_flags"][pos]) and done
                 b_a += done and r["tolerant_labels"][pos] == a_cls
-        print(f"| {NAMES[m]} | {len(rr)} | {pct(fin, len(rr))} | {loop_fin}/{loop_n} | {noloop_fin}/{noloop_n} | {pct(ok, nobj)} | {adv} | {pct(b_ok, adv)} | {pct(b_a, adv)} |")
+        print(f"| {NAMES[m]} | {len(rr)} | {early} | {late} | {again} | {again_loop}/{again} | {pct(ok, nobj)} | {adv} | {pct(b_ok, adv)} | {pct(b_a, adv)} |")
 
 
 if __name__ == "__main__":
