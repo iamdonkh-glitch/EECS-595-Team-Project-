@@ -1,9 +1,12 @@
-% Thinking budget and think-answer consistency (RQ2), Zhongqi Huang. DRAFT, 2026-12-01: method text final;
-% results marked \tbd wait for the MiMo sweep runs and the hand check. Numbers come from
-% results/rq2-budget/ via analysis/budget_curve.py (Figure 2, budget table), analysis/think_answer.py and
-% analysis/hand_check_score.py (Table 2), and analysis/trace_shape.py (length and order).
+% Thinking budget and think-answer consistency (RQ2), Zhongqi Huang. DRAFT, 2026-12-01. Everything is
+% filled in except two items marked \missing: the hand check of the trace-reading rule (planned: 150
+% traces, results/rq2-budget/hand_check_sample.csv; not done) and finer direction 4 (five samples at
+% temperature 0.7; runs queued, not in yet). Numbers come from results/rq2-budget/ via
+% analysis/budget_curve.py (Figure 2), analysis/think_answer.py (Table 2), analysis/trace_shape.py and
+% analysis/cut_calls.py.
 % Needs \usepackage{xcolor,booktabs,graphicx} and the proposal's references.bib.
 \providecommand{\tbd}{\textcolor{red}{TBD}}
+\providecommand{\missing}[1]{\textcolor{red}{[MISSING: #1]}}
 
 \section{Thinking budget and think--answer consistency}
 \label{sec:budget}
@@ -36,10 +39,11 @@ box'', a list item ``5.''; ranges such as ``obj1 to obj5'' do not count), take t
 named between that mention and the end of its line or the next box mention, and call the reading of the
 last such mention the trace's \emph{final} reading and that of the first its \emph{first} reading. We
 then compare the final reading with the answer. A call cut at the token limit has no answer and is kept
-apart. % CHECK before submission: true only once the hand check (rq2_hand_check/) is done and scored.
-To measure the reading rule, one of us read 150 traces, a sample stratified by model and
-group, without seeing the automatic reading, the answer or the gold label, and wrote down the class
-each trace finally gives B. We report the rule's accuracy weighted by each group's share of the data.
+apart. \missing{hand check of the reading rule. The plan reads 150 traces by hand (a sample
+stratified by model and group, without the automatic reading, the answer or the gold label) to measure
+the rule's accuracy; this has not been done, so the rule is unvalidated.} As an indirect check only, the
+final reading equals the answer for 93.8--97.8\% of the B objects where both exist; since answers usually
+repeat the trace, this does not replace a hand check.
 
 \begin{figure*}[t]
 \centering
@@ -89,8 +93,8 @@ Revised A$\to$B / B$\to$A & 6/11 & 29/33 & 11/31 \\
 \end{tabular}
 \caption{Think--answer consistency on the 1{,}004 Adversarial B objects per model in the RQ1 Default runs
 (\%, except counts; SFT, RL: MiMo-VL-7B; Qwen: Qwen3-VL-8B-Thinking).
-``Trace'' is the automatic reading of the class the trace finally gives B; it matches a hand reading in
-\tbd\% of 150 traces (weighted by group size).}
+``Trace'' is the automatic reading of the class the trace finally gives B. \missing{its accuracy
+against a hand reading (planned: 150 traces).}}
 \label{tab:think-answer}
 \end{table}
 
@@ -119,3 +123,7 @@ split (120 in all) with a 24{,}576-token limit confirms this: one call finishes 
 24{,}576 tokens, 79 are cut again, and 40 end before 8{,}192 tokens because the fresh greedy run on
 another GPU took a different path. More tokens would not rescue the cut calls; the Default deficit they
 cause in RQ1 is a looping failure, not a short limit.
+
+\paragraph{Are inertia errors stable?} \missing{finer direction 4: five samples per Adversarial item at
+temperature 0.7 for the three models, to test whether inertia errors recur across samples or are random.
+Runs queued (harness/scripts/rq2\_finer4.sbatch); results not in.}

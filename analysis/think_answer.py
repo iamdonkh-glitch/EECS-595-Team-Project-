@@ -163,8 +163,8 @@ def table(rows, by):
     for r in rows:
         cells[tuple(r[x] for x in by)].append(r)
     lines = ["| " + " | ".join(by) + " | n B | answer right | " + " | ".join(GROUPS)
-             + " | B=A answers | of those, trace final = B | revised A→B | revised B→A |",
-             "|" + "---|" * (len(by) + 2 + len(GROUPS) + 4)]
+             + " | B=A answers | of those, trace final = B | revised A→B | revised B→A | trace final = answer |",
+             "|" + "---|" * (len(by) + 2 + len(GROUPS) + 5)]
     for key in sorted(cells):
         rs = cells[key]
         n = len(rs)
@@ -173,8 +173,16 @@ def table(rows, by):
         lines.append("| " + " | ".join(str(x) for x in key) + f" | {n} | {pct(sum(r['answer_ok'] for r in rs), n)}% | "
                      + " | ".join(f"{g[x]} ({pct(g[x], n)}%)" for x in GROUPS)
                      + f" | {len(ba)} | {sum(r['trace_final'] == r['gold_b'] for r in ba)} | "
-                     + f"{sum(r['revised_a_to_b'] for r in rs)} | {sum(r['revised_b_to_a'] for r in rs)} |")
+                     + f"{sum(r['revised_a_to_b'] for r in rs)} | {sum(r['revised_b_to_a'] for r in rs)} | "
+                     + agree_cell(rs) + " |")
     return "\n".join(lines)
+
+
+def agree_cell(rs):
+    """Indirect check of the reading rule: the trace's final reading equals the answer, over B objects
+    where both exist. Not a substitute for a hand check: answers usually echo the trace."""
+    both = [r for r in rs if r["trace_final"] and r["answer_b"]]
+    return f"{sum(r['trace_final'] == r['answer_b'] for r in both)}/{len(both)} ({pct(sum(r['trace_final'] == r['answer_b'] for r in both), len(both))}%)"
 
 
 def sample(rows, n, seed):

@@ -2,7 +2,7 @@
 
 Zhongqi Huang's runs and analyses for the thinking-budget sweep (Figure 2), think-answer consistency (Table 2) and finer directions 1 and 3. The sweep files are in each model's folder (`results/<model>/budget_*.jsonl`); the tables and the figure built from them are here. Every number below comes from these files and the RQ1 default files named under "Inputs".
 
-**Status (2026-12-01).** The sweep, its figure and finer directions 1–3 are final. Table 2's automatic reading has not been checked by hand yet: `hand_check_sample.csv` lists the 150 items, and the check's accuracy will be added here. Finer direction 4 (sampling) is not run yet.
+**Status (2026-12-01).** The sweep, Figure 2, Table 2 (automatic reading) and finer directions 1–3 are final. Two items are **MISSING**: the hand check of Table 2's reading rule (not done) and finer direction 4 (runs queued, results not in). See "Missing" at the end.
 
 ## What was run
 
@@ -71,7 +71,7 @@ Larger budgets change B = A little, although many traces run past 512 tokens (me
 
 **2. Under truncate-and-close MiMo-RL often keeps reasoning after the forced `</think>`.** Its 128-token answer is then cut (up to 11.7% of calls at budget 2048, Unseen), and the shared rule scores those objects wrong. The `uncut B` columns of `budget_tables.md` give the rates without them; the conclusions do not change. The dip of MiMo-RL's control at budget 2048 (Unseen) comes from these cut answers.
 
-**3. Inertia is decided in the reasoning, not between reasoning and answer** (Table 2, automatic reading, before the hand check). The answer contradicts the trace's final reading of B in 0.2–0.4% of B objects (RQ1 runs; 0.3–0.5% at budget 8192). Of the 272–308 B objects answered with A, the trace's final reading is B in 1–3. Traces that change their reading of B move from B to A more often than from A to B (Qwen-Thinking 31 vs 11, MiMo-SFT 11 vs 6, MiMo-RL 33 vs 29).
+**3. Inertia is decided in the reasoning, not between reasoning and answer** (Table 2, automatic reading; not checked by hand, see Missing). The answer contradicts the trace's final reading of B in 0.2–0.4% of B objects (RQ1 runs; 0.3–0.5% at budget 8192). Of the 272–308 B objects answered with A, the trace's final reading is B in 1–3. Traces that change their reading of B move from B to A more often than from A to B (Qwen-Thinking 31 vs 11, MiMo-SFT 11 vs 6, MiMo-RL 33 vs 29).
 
 **4. Short traces go with inertia (finer direction 1).** At the 8,192 cap, Qwen-Thinking's shortest fifth of traces (73–224 tokens) answers B with A in 68.1% of Adversarial items, against 16.1% for 309–488 tokens; MiMo-SFT 44.7% vs 23.1–33.6%, MiMo-RL 42.3% vs 21.9–29.0%. Harder items may also draw longer traces, so this is a correlation; the sweep is the manipulation.
 
@@ -89,7 +89,7 @@ A rerun confirms it. Rerunning all 1,616 cut calls with `--max-tokens 24576` was
 
 One call of 120 uses the extra tokens to finish. A rerun that ends before 8,192 tokens is a fresh greedy generation on another GPU type that took a different path, not a use of the extra tokens. So the Default deficit from cut calls in RQ1 is a looping failure, not a short limit.
 
-## Not done yet
+## Missing
 
-- Hand check of the automatic reading (150 items; `hand_check_sample.csv`).
-- Finer direction 4: five samples per Adversarial item at temperature 0.7 (`--temperature`, added in `a33d168`).
+- **MISSING: hand check of the trace-reading rule.** The plan reads 150 traces by hand and reports how often the automatic reading is right. Not done, so the rule is unvalidated. `hand_check_sample.csv` lists the planned 150-item sample (stratified by model and group, seed 0), and `analysis/hand_check_score.py` scores a hand-check export if one is made later. Indirect check only: the trace's final reading equals the answer for 93.8–97.8% of B objects where both exist (RQ1 runs; 92.6–97.0% at budget 8192; last column of `think_answer_*.md`). Answers usually repeat the trace, so this does not replace a hand check.
+- **MISSING: finer direction 4** (five samples per Adversarial item at temperature 0.7, seeds 0–4). Jobs 28286389–28286391 (`harness/scripts/rq2_finer4.sbatch`, L40S) were queued on 2026-12-01; their results are not in this folder yet.
