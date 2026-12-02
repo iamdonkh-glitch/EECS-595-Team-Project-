@@ -1,8 +1,8 @@
 # RQ2: thinking budget and think-answer consistency
 
-Zhongqi Huang's runs and analyses for the thinking-budget sweep (Figure 2), think-answer consistency (Table 2) and finer directions 1 and 3. The sweep files are in each model's folder (`results/<model>/budget_*.jsonl`); the tables and the figure built from them are here. Every number below comes from these files and the RQ1 default files named under "Inputs".
+Zhongqi Huang's runs and analyses for the thinking-budget sweep (Figure 2), think-answer consistency (Table 2) and finer directions 1–4. The sweep files are in each model's folder (`results/<model>/budget_*.jsonl`); the tables and the figure built from them are here. Every number below comes from these files and the RQ1 default files named under "Inputs".
 
-**Status (2026-12-01).** The sweep, Figure 2, Table 2 (automatic reading) and finer directions 1–3 are final. Two items are **MISSING**: the hand check of Table 2's reading rule (not done) and finer direction 4 (runs queued, results not in). See "Missing" at the end.
+**Status (2026-12-02).** The sweep, Figure 2, Table 2 (automatic reading) and finer directions 1–4 are final. One item is **MISSING**: the hand check of Table 2's reading rule (not done). See "Missing" at the end.
 
 ## What was run
 
@@ -45,6 +45,10 @@ Each job ran `harness/scripts/rq2_sweep.sbatch` (one model and split; each budge
 | `think_answer_b8192.md` | the same on the sweep's budget-8192 rows (all models on one GPU type, every call answered) | same |
 | `hand_check_sample.csv` | the 150 items of the hand check (stratified by model and group, seed 0) | `analysis/think_answer.py --sample 150` |
 | `trace_shape.md` | finer directions 1 (thinking length vs correctness) and 3 (box order, where B is read) | `analysis/trace_shape.py` |
+| `cut_calls.md` | finer direction 2 (cut calls: loops, rerun of a sample) | `analysis/cut_calls.py` |
+| `../<model>/finer2s_<model>_<split>.jsonl` | the rerun sample of finer direction 2 | `harness/scripts/rq2_finer2_sample.sbatch` |
+| `../<model>/finer4_<model>_<split>.jsonl` | finer direction 4: five samples per Adversarial item at temperature 0.7 | `harness/scripts/rq2_finer4.sbatch` |
+| `inertia_stability.md` | finer direction 4: are inertia errors stable across samples? | `analysis/inertia_stability.py` |
 
 ```bash
 python analysis/budget_curve.py --out-dir results/rq2-budget results/*/budget_*.jsonl \
@@ -52,6 +56,8 @@ python analysis/budget_curve.py --out-dir results/rq2-budget results/*/budget_*.
 python analysis/think_answer.py --out-dir <dir> --sample 150 <RQ1 adversarial default files> > results/rq2-budget/think_answer_rq1.md
 python analysis/think_answer.py results/*/budget_*_b8192.jsonl > results/rq2-budget/think_answer_b8192.md
 python analysis/trace_shape.py <RQ1 default and adversarial default files> > results/rq2-budget/trace_shape.md
+python analysis/cut_calls.py --rq1 <RQ1 default and adversarial default files> --rerun results/*/finer2s_*.jsonl > results/rq2-budget/cut_calls.md
+python analysis/inertia_stability.py results/*/finer4_*.jsonl --rq1 <RQ1 adversarial default files> > results/rq2-budget/inertia_stability.md
 ```
 
 ## Results
@@ -89,7 +95,16 @@ A rerun confirms it. Rerunning all 1,616 cut calls with `--max-tokens 24576` was
 
 One call of 120 uses the extra tokens to finish. A rerun that ends before 8,192 tokens is a fresh greedy generation on another GPU type that took a different path, not a use of the extra tokens. So the Default deficit from cut calls in RQ1 is a looping failure, not a short limit.
 
+**7. Inertia errors recur on the same items; they are not sampling noise (finer direction 4, `inertia_stability.md`).** Each Adversarial item was sampled 5 times with the default probe at temperature 0.7 (seeds 0–4; the model card's other settings: top_p 0.95, and top_k 20 for Qwen; `--temperature 0.7 --seed S --chunk 128`, `max_tokens` 8192 as in RQ1; files `../<model>/finer4_<model>_<split>.jsonl`). Jobs 28286389 (Qwen-Thinking, 3:07:52), 28286390 (MiMo-RL, 3:48:41) and 28286391 (MiMo-SFT, 2:22:07) ran `harness/scripts/rq2_finer4.sbatch` at commit `4064cb6` on one L40S each, 2026-12-01/02. Each file has 5 rows per item and no duplicate keys.
+
+| model | B = A %, greedy RQ1 | B = A %, mean of 5 samples [CI] | repeat % [CI] | other order % [CI] | ICC | B = A in all 5 % | in none % | cut %, greedy / sampled |
+|---|---|---|---|---|---|---|---|---|
+| MiMo-VL-7B-SFT | 30.7 | 29.9 [26.7, 33.1] | 75.5 [72.3, 78.2] | 66.6 [62.0, 70.4] | 0.65 | 15.2 | 54.5 | 3.1 / 1.4 |
+| MiMo-VL-7B-RL | 27.1 | 27.8 [24.5, 31.1] | 82.7 [79.9, 85.3] | 69.4 [64.6, 74.0] | 0.76 | 17.6 | 61.8 | 7.8 / 4.8 |
+| Qwen3-VL-8B-Thinking | 29.7 | 31.5 [28.1, 35.1] | 83.6 [80.7, 86.1] | 77.5 [73.4, 81.0] | 0.76 | 21.4 | 57.5 | 9.3 / 0.8 |
+
+*Repeat* is the probability that another sample of the same item labels B with A, given that one sample does. If inertia errors were independent draws at one rate for all items, it would equal the mean rate (27.8–31.5%); it is 75.5–83.6%. If the samples were independent at the mean rate, 0.2–0.3% of items would label B with A in all 5 samples; the observed share is 15.2–21.4%. Items that the greedy RQ1 run answered with A get A in 77.3–86.2% of their samples. Items it answered otherwise get A in 5.8–8.5% (section 4 of `inertia_stability.md`). *Other order* is the same probability for a sample of the same image in the other order (AAAAB vs BAAAA). At 66.6–77.5% it is a little below the same-order value, so which items err depends mostly on the image and its B object, less on B's position. The mean rates match greedy decoding, so the RQ1 numbers do not hinge on greedy decoding. Sampling also cuts fewer calls than greedy decoding, consistent with the loops of finding 6.
+
 ## Missing
 
 - **MISSING: hand check of the trace-reading rule.** The plan reads 150 traces by hand and reports how often the automatic reading is right. Not done, so the rule is unvalidated. `hand_check_sample.csv` lists the planned 150-item sample (stratified by model and group, seed 0), and `analysis/hand_check_score.py` scores a hand-check export if one is made later. Indirect check only: the trace's final reading equals the answer for 93.8–97.8% of B objects where both exist (RQ1 runs; 92.6–97.0% at budget 8192; last column of `think_answer_*.md`). Answers usually repeat the trace, so this does not replace a hand check.
-- **MISSING: finer direction 4** (five samples per Adversarial item at temperature 0.7, seeds 0–4). Jobs 28286389–28286391 (`harness/scripts/rq2_finer4.sbatch`, L40S) were queued on 2026-12-01; their results are not in this folder yet.

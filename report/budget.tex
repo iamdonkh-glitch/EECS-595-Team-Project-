@@ -1,9 +1,8 @@
-% Thinking budget and think-answer consistency (RQ2), Zhongqi Huang. DRAFT, 2026-12-01. Everything is
-% filled in except two items marked \missing: the hand check of the trace-reading rule (planned: 150
-% traces, results/rq2-budget/hand_check_sample.csv; not done) and finer direction 4 (five samples at
-% temperature 0.7; runs queued, not in yet). Numbers come from results/rq2-budget/ via
-% analysis/budget_curve.py (Figure 2), analysis/think_answer.py (Table 2), analysis/trace_shape.py and
-% analysis/cut_calls.py.
+% Thinking budget and think-answer consistency (RQ2), Zhongqi Huang. DRAFT, 2026-12-02. Everything is
+% filled in except one item marked \missing: the hand check of the trace-reading rule (planned: 150
+% traces, results/rq2-budget/hand_check_sample.csv; not done). Numbers come from results/rq2-budget/ via
+% analysis/budget_curve.py (Figure 2), analysis/think_answer.py (Table 2), analysis/trace_shape.py,
+% analysis/cut_calls.py and analysis/inertia_stability.py.
 % Needs \usepackage{xcolor,booktabs,graphicx} and the proposal's references.bib.
 \providecommand{\tbd}{\textcolor{red}{TBD}}
 \providecommand{\missing}[1]{\textcolor{red}{[MISSING: #1]}}
@@ -124,6 +123,16 @@ split (120 in all) with a 24{,}576-token limit confirms this: one call finishes 
 another GPU took a different path. More tokens would not rescue the cut calls; the Default deficit they
 cause in RQ1 is a looping failure, not a short limit.
 
-\paragraph{Are inertia errors stable?} \missing{finer direction 4: five samples per Adversarial item at
-temperature 0.7 for the three models, to test whether inertia errors recur across samples or are random.
-Runs queued (harness/scripts/rq2\_finer4.sbatch); results not in.}
+\paragraph{Are inertia errors stable?} We sample every Adversarial item five times with the Default
+prompt at temperature 0.7 (seeds 0--4, the other settings from each model card, an 8{,}192-token limit
+as in RQ1). The mean B=A rate, 27.8--31.5\%, is close to the greedy one (27.1--30.7\%), but the errors
+fall on the same items. When one sample of an item labels B with A, another sample of that item does so
+with probability 75.5--83.6\% (95\% CIs from 72.3\%; intraclass correlation 0.65--0.76). Independent
+errors at one rate would give the mean rate. Between 15.2 and 21.4\% of items label B with A in all five
+samples, against 0.2--0.3\% expected from independent draws, and 54.5--61.8\% never do. Items the greedy
+run answered with A get A in 77.3--86.2\% of their samples, and the other items in 5.8--8.5\%. The same
+image in the other order (AAAAB vs.\ BAAAA) repeats the error with probability 66.6--77.5\%, a little
+less than the same order. Inertia is thus a stable property of particular items, mostly of the image
+and its B object rather than of B's position; it is not sampling noise, and the greedy rates in RQ1 are
+representative. Sampling also cuts fewer calls than greedy decoding (0.8--4.8\% against 3.1--9.3\%),
+in line with the loops above.
