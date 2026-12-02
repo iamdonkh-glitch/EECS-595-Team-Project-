@@ -47,14 +47,67 @@ each trace finally gives B. We report the rule's accuracy weighted by each group
 \caption{B accuracy, B labelled A, and per-object accuracy on Heterogeneous items (control) by thinking
 budget, truncate and close, greedy. Rows: Seen and Unseen. Whiskers: 95\% bootstrap CIs over images.
 Hollow squares: MiMo with \texttt{/no\_think}. Hollow diamonds: the RQ1 Default run with an 8{,}192-token
-cap and no forced close (cut calls wrong; A40/H100 GPUs). \tbd}
+cap and no forced close (cut calls wrong; A40/H100 GPUs). The dip of MiMo-RL's control at 2{,}048
+(Unseen) comes from answers cut after the forced close (11.7\% of calls; see text).}
 \label{fig:budget}
 \end{figure*}
 
-\paragraph{Results: budget.} \tbd
+\paragraph{Results: budget.} Thinking lowers inertia, and the first few hundred tokens do it
+(Figure~\ref{fig:budget}). For every model and split, B=A is highest at budget 0 and falls by budget
+512; larger budgets change it little, although many traces run longer (median thinking at 8{,}192:
+MiMo-SFT 172--186 tokens, Qwen-Thinking 445--497, MiMo-RL 667--906). On the same B objects, B=A at 8{,}192 is 1.3--8.8 points below budget 0. The
+drop is significant for MiMo-SFT and MiMo-RL on Unseen ($-7.0$ and $-8.8$ points, Holm
+$p<10^{-5}$) and for Qwen-Thinking on Seen ($-6.2$, $p=0.03$), and goes the same way in the other three
+cells. The Heterogeneous control changes by $-0.4$ to $+2.5$ points over the same range, so reasoning
+mainly removes the pull toward A rather than raising accuracy in general. \texttt{/no\_think} behaves
+like budget 0. Longer reasoning therefore corrects inertia rather than amplifying it, but the gain comes
+within the first 512 tokens; reasoning beyond that adds nothing measurable. Forced closing costs MiMo-RL
+something: it often keeps reasoning after the forced \texttt{</think>}, and its 128-token answer is cut
+in up to 11.7\% of calls. Scored as wrong, these calls put its B accuracy up to 3.7 points below the rate
+over uncut calls, and leave the pattern unchanged. Against the
+RQ1 setting, where a call cut at 8{,}192 tokens is wrong, closing those calls by force raises B accuracy
+by 0.9--3.9 points.
 
-\paragraph{Results: think--answer consistency.} \tbd
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l rrr}
+\toprule
+\% of B objects & SFT & RL & Qwen \\
+\midrule
+Trace right, answer right & 44.4 & 43.6 & 41.7 \\
+Trace wrong, answer right & 0.8 & 3.2 & 3.1 \\
+Trace right, answer wrong & 0.2 & 0.3 & 0.4 \\
+Trace wrong, answer wrong & 50.3 & 43.9 & 42.9 \\
+Trace never names B & 1.2 & 1.2 & 2.6 \\
+Cut, no answer & 3.1 & 7.8 & 9.3 \\
+\midrule
+B=A answers (n) & 308 & 272 & 298 \\
+\quad of those, trace reads B & 1 & 1 & 3 \\
+Revised A$\to$B / B$\to$A & 6/11 & 29/33 & 11/31 \\
+\bottomrule
+\end{tabular}
+\caption{Think--answer consistency on the 1{,}004 Adversarial B objects per model in the RQ1 Default runs
+(\%, except counts; SFT, RL: MiMo-VL-7B; Qwen: Qwen3-VL-8B-Thinking).
+``Trace'' is the automatic reading of the class the trace finally gives B; it matches a hand reading in
+\tbd\% of 150 traces (weighted by group size).}
+\label{tab:think-answer}
+\end{table}
 
-\paragraph{Thinking length and box order.} \tbd
+\paragraph{Results: think--answer consistency.} The answer almost never departs from the trace
+(Table~\ref{tab:think-answer}): the trace reads B correctly but the answer is wrong for 0.2--0.4\% of B
+objects. Inertia is decided inside the reasoning: of the 272--308 B objects answered A, the trace's final
+reading is B in 1--3. When a trace changes its reading of B, it moves toward A more often than away from
+it (Qwen-Thinking 31 vs 11 traces, MiMo-SFT 11 vs 6, MiMo-RL 33 vs 29). The same holds at budget
+8{,}192 with forced close (0.3--0.5\% trace right, answer wrong; 1--2 of 292--323 B=A answers with a B
+reading). Monitoring the trace would therefore catch inertia only if it can judge the image, not by
+comparing the trace with the answer.
+
+\paragraph{Thinking length and box order.} At the 8{,}192 cap, the shortest fifth of traces answer B with
+A far more often: 68.1\% for Qwen-Thinking (73--224 tokens) against 16.1\% at 309--488 tokens, and
+42--45\% against 22--34\% for the MiMo models. Harder items may also draw longer traces, so this is a
+correlation; the budget sweep is the manipulation. Most traces go through the boxes in order (91--97\%
+for MiMo-SFT and Qwen-Thinking, 57--63\% for MiMo-RL), and in AAAAB box~5 is read after all four A boxes
+in 78--96\% of traces, so B is usually labelled with four A labels already in context.
 
 \paragraph{Cut calls with a larger limit.} \tbd

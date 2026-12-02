@@ -136,6 +136,16 @@ def tests(cells):
             diff = 100 * (sum(ref["b"][k][j] for k in common) - sum(c["b"][k][j] for k in common)) / len(common)
             rows.append({"model": m, "split": sp, "cond": cond, "measure": meas, "n": len(common),
                          "x_only": b, "y_only": cc, "diff_8192_minus_x": diff, "p": mcnemar(b, cc)})
+    # Holm over the comparisons of one model with budget 8192 for one measure (both splits)
+    fam = defaultdict(list)
+    for t in rows:
+        fam[(t["model"], t["measure"])].append(t)
+    for ts in fam.values():
+        ts.sort(key=lambda t: t["p"])
+        run = 0.0
+        for i, t in enumerate(ts):
+            run = max(run, min(1.0, (len(ts) - i) * t["p"]))
+            t["p_holm"] = run
     return rows
 
 
@@ -170,13 +180,14 @@ def write_tables(summ, trows, out_dir):
                         s["n_unc"], None if s["acc_unc"] is None else round(s["acc_unc"], 2),
                         None if s["ba_unc"] is None else round(s["ba_unc"], 2)])
     print("\n## (b) Paired tests against budget 8192 (same B objects)\n")
-    print("Exact two-sided McNemar on discordant B objects; diff = rate at 8192 minus rate at the condition, in points.\n")
-    print("| model | split | condition | measure | n | only at condition | only at 8192 | diff | p |")
-    print("|---|---|---|---|---|---|---|---|---|")
+    print("Exact two-sided McNemar on discordant B objects; diff = rate at 8192 minus rate at the condition, in points. "
+          "Holm p: adjusted over one model's comparisons with 8192 for one measure, both splits.\n")
+    print("| model | split | condition | measure | n | only at condition | only at 8192 | diff | p | Holm p |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     for t in sorted(trows, key=lambda t: (MODELS.index(t["model"]) if t["model"] in MODELS else 9, t["split"],
                                          COND_ORDER.index(t["cond"]), t["measure"])):
         print(f"| {NAMES.get(t['model'], t['model'])} | {SPLITS[t['split']]} | {COND_LABEL[t['cond']]} | {t['measure']} | "
-              f"{t['n']} | {t['x_only']} | {t['y_only']} | {t['diff_8192_minus_x']:+.1f} | {t['p']:.2g} |")
+              f"{t['n']} | {t['x_only']} | {t['y_only']} | {t['diff_8192_minus_x']:+.1f} | {t['p']:.2g} | {t['p_holm']:.2g} |")
 
 
 def figure(summ, out_dir):
