@@ -77,8 +77,10 @@ Larger budgets change B = A little, although many traces run past 512 tokens (me
 
 **5. Most traces walk the boxes in order (finer direction 3).** The first mentions of boxes 1–5 come in order in 91–97% of MiMo-SFT and Qwen-Thinking traces and in 57–63% of MiMo-RL traces. In AAAAB, B is first read after all four A boxes in 78–96% of traces.
 
+**6. Most cut calls are stuck in a loop (finer direction 2, `cut_calls.md`).** Of the 1,616 RQ1 Default calls cut at 8,192 tokens, the trace ends in a verbatim loop (the last 200 characters occur at least twice more in the 4,000 before them) in 48.3% (MiMo-RL), 72.9% (MiMo-SFT) and 74.1% (Qwen-Thinking); no trace that finished on its own after more than 2,000 tokens does. Adding tails that compress to under 16%, 67–88% of cut traces loop, against 2–7% of long finished ones.
+
 ## Not done yet
 
 - Hand check of the automatic reading (150 items; `hand_check_sample.csv`).
-- Finer direction 2: the 1,616 RQ1 Default calls cut at 8,192 tokens, redone with `--max-tokens 24576` (jobs 28285263–28285265, running).
+- Finer direction 2, rerun: rerunning all 1,616 cut calls with `--max-tokens 24576` was stopped after 40 minutes (jobs 28285263–28285265): the looping calls run to the new limit, and vLLM estimated 8–10 hours per model and split on an L40S. Instead, 20 random cut calls per model and split (`runs/rq2/finer2_keys/sample_*`) are rerun with the same limit (jobs 28285533–28285535, `--chunk 8`).
 - Finer direction 4: five samples per Adversarial item at temperature 0.7 (`--temperature`, added in `a33d168`).

@@ -110,4 +110,9 @@ correlation; the budget sweep is the manipulation. Most traces go through the bo
 for MiMo-SFT and Qwen-Thinking, 57--63\% for MiMo-RL), and in AAAAB box~5 is read after all four A boxes
 in 78--96\% of traces, so B is usually labelled with four A labels already in context.
 
-\paragraph{Cut calls with a larger limit.} \tbd
+\paragraph{Cut calls.} Most calls cut at 8{,}192 tokens are stuck in a loop rather than still
+reasoning. In 48\% (MiMo-RL), 73\% (MiMo-SFT) and 74\% (Qwen-Thinking) of the 1{,}616 cut traces, the last
+200 characters occur at least twice more in the 4{,}000 before them; no trace that finished on its own
+after more than 2{,}000 tokens does. Counting tails that compress to under 16\% as well, 67--88\% of cut
+traces loop, against 2--7\% of long finished ones. A sample of 20 cut calls per model and split rerun with
+a 24{,}576-token limit \tbd.
