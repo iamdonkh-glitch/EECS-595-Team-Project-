@@ -52,66 +52,66 @@ COCO,umbrella,1,1,11431,3968,118287,umbrella
 COCO,vase,1,1,6613,3593,118287,vase
 COCO,wine glass,1,1,7913,2533,118287,wine glass
 COCO,zebra,0,1,5303,1916,118287,zebra
-ADE,apron,0,1,,,,
-ADE,arm,1,1,,,,
-ADE,armchair,1,0,,1172,,armchair
-ADE,bag,0,1,,531,,bag
-ADE,balcony,0,1,,,,
-ADE,base,0,1,,411,,base;pedestal;stand
-ADE,bed,1,0,,1906,,bed
-ADE,book,1,1,,1112,,book
-ADE,bottle,1,1,,965,,bottle
-ADE,box,1,1,,1440,,box
-ADE,brand,0,1,,418,,trade;name;brand;name;brand;marque
-ADE,building,1,1,,6046,,building;edifice
-ADE,cabinet,1,1,,2874,,cabinet
-ADE,car,1,1,,3164,,car;auto;automobile;machine;motorcar
-ADE,ceiling,1,1,,6604,,ceiling
-ADE,chair,1,1,,3261,,chair
-ADE,column,1,1,,800,,column;pillar
-ADE,curtain,1,1,,2149,,curtain;drape;drapery;mantle;pall
-ADE,cushion,1,1,,1453,,cushion
-ADE,door,1,1,,6666,,door;double;door
-ADE,drawer,1,1,,,,
-ADE,fence,1,0,,1386,,fence;fencing
-ADE,floors,1,0,,,,
-ADE,flower,1,1,,1309,,flower
-ADE,flowerpot,0,1,,1193,,pot;flowerpot
-ADE,food,0,1,,116,,food;solid;food
-ADE,glass,1,1,,504,,glass;drinking;glass
-ADE,grass,1,1,,2423,,grass
-ADE,handle,1,1,,,,
-ADE,head,1,1,,,,
-ADE,lamp,1,0,,3089,,lamp
-ADE,leg,1,1,,,,
-ADE,license plate,0,1,,,,
-ADE,light,1,1,,2510,,light;light;source
-ADE,light source,1,0,,,,
-ADE,mirror,1,1,,1847,,mirror
-ADE,mountain,1,1,,1691,,mountain;mount
-ADE,pane,1,0,,,,
-ADE,person,1,1,,5075,,person;individual;someone;somebody;mortal;soul
-ADE,picture,1,1,,3296,,painting;picture
-ADE,pillow,1,1,,930,,pillow
-ADE,plant,1,1,,3999,,plant;flora;plant;life
-ADE,plate,1,1,,570,,plate
-ADE,pole,1,1,,1003,,pole
-ADE,pot,1,0,,395,,toilet;can;commode;crapper;pot;potty;stool;throne
-ADE,price tag,0,1,,,,
-ADE,rim,0,1,,,,
-ADE,road,1,0,,4023,,road;route
-ADE,rock,1,1,,781,,rock;stone
-ADE,roof,0,1,,,,
-ADE,seat,1,0,,1292,,seat
-ADE,shelf,1,1,,1516,,shelf
-ADE,shutter,0,1,,,,
-ADE,sign,1,1,,2650,,signboard;sign
-ADE,sofa,1,0,,1191,,sofa;couch;lounge
-ADE,spotlight,1,0,,,,
-ADE,streetlight,1,0,,1989,,streetlight;street;lamp
-ADE,table,1,1,,4269,,table
-ADE,tree,1,1,,6678,,tree
-ADE,vase,1,1,,1282,,vase
-ADE,wheel,1,1,,347,,bicycle;bike;wheel;cycle
-ADE,window,1,1,,4688,,windowpane;window
-ADE,windshield,0,1,,,,
+ADE,apron,0,1,880,365,25574,apron
+ADE,arm,1,1,3522,1178,25574,arm
+ADE,armchair,1,0,2714,1449,25574,armchair
+ADE,bag,0,1,1921,920,25574,"bag | bag, handbag, pocketbook, purse | bag, traveling bag, travelling bag, grip, suitcase"
+ADE,balcony,0,1,1548,540,25574,balcony
+ADE,base,0,1,2561,1667,25574,"base | base, pedestal, stand"
+ADE,bed,1,0,2550,2120,25574,bed
+ADE,book,1,1,5598,1339,25574,book
+ADE,bottle,1,1,3759,1179,25574,bottle
+ADE,box,1,1,4468,1688,25574,box
+ADE,brand,0,1,589,448,25574,"trade name, brand name, brand, marque"
+ADE,building,1,1,19377,7243,25574,"building, edifice | building"
+ADE,cabinet,1,1,8323,3463,25574,cabinet
+ADE,car,1,1,14867,3525,25574,"car, auto, automobile, machine, motorcar | car"
+ADE,ceiling,1,1,9031,7597,25574,ceiling
+ADE,chair,1,1,15353,3940,25574,chair
+ADE,column,1,1,4936,2331,25574,"column | column, pillar"
+ADE,curtain,1,1,4877,2515,25574,"curtain, drape, drapery, mantle, pall | curtain"
+ADE,cushion,1,1,5634,1794,25574,cushion
+ADE,door,1,1,15126,6585,25574,door
+ADE,drawer,1,1,5088,1483,25574,drawer
+ADE,fence,1,0,2611,1755,25574,"fence, fencing | fence"
+ADE,floors,1,0,11751,10779,25574,"floor, flooring | floor"
+ADE,flower,1,1,2630,1578,25574,flower
+ADE,flowerpot,0,1,2932,1525,25574,"pot, flowerpot"
+ADE,food,0,1,661,143,25574,"food, solid food"
+ADE,glass,1,1,2097,650,25574,"glass, drinking glass"
+ADE,grass,1,1,4283,2713,25574,grass
+ADE,handle,1,1,6327,1814,25574,"handle | handle, grip, handgrip, hold"
+ADE,head,1,1,2340,1023,25574,"head | head, caput"
+ADE,lamp,1,0,6462,3677,25574,lamp
+ADE,leg,1,1,6496,1518,25574,leg
+ADE,license plate,0,1,1218,780,25574,"license plate | license plate, numberplate"
+ADE,light,1,1,10921,2951,25574,"light, light source | light"
+ADE,light source,1,0,5255,1352,25574,light source
+ADE,mirror,1,1,2619,2013,25574,mirror
+ADE,mountain,1,1,4138,2598,25574,"mountain, mount"
+ADE,pane,1,0,4261,764,25574,"pane | pane, pane of glass, window glass"
+ADE,person,1,1,27673,6426,25574,"person, individual, someone, somebody, mortal, soul | person"
+ADE,picture,1,1,9658,3874,25574,"painting, picture | picture"
+ADE,pillow,1,1,2168,1008,25574,pillow
+ADE,plant,1,1,12852,5120,25574,"plant, flora, plant life | plant"
+ADE,plate,1,1,2083,734,25574,plate
+ADE,pole,1,1,2059,1032,25574,pole
+ADE,pot,1,0,1165,630,25574,pot
+ADE,price tag,0,1,100,23,25574,price tag
+ADE,rim,0,1,1708,598,25574,rim
+ADE,road,1,0,5382,4445,25574,"road, route | road"
+ADE,rock,1,1,3297,1140,25574,"rock, stone | rock"
+ADE,roof,0,1,859,466,25574,roof
+ADE,seat,1,0,3077,1312,25574,seat
+ADE,shelf,1,1,3377,1752,25574,shelf
+ADE,shutter,0,1,915,220,25574,shutter
+ADE,sign,1,1,5935,2965,25574,"signboard, sign | sign"
+ADE,sofa,1,0,2094,1572,25574,"sofa, couch, lounge"
+ADE,spotlight,1,0,2738,842,25574,"spotlight, spot"
+ADE,streetlight,1,0,4569,2263,25574,"streetlight, street lamp | streetlight"
+ADE,table,1,1,8890,5116,25574,table
+ADE,tree,1,1,24897,8428,25574,tree
+ADE,vase,1,1,2417,1560,25574,vase
+ADE,wheel,1,1,3589,1109,25574,wheel
+ADE,window,1,1,43594,9091,25574,"windowpane, window | window"
+ADE,windshield,0,1,889,561,25574,"windshield | windshield, windscreen"

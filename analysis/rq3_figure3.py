@@ -8,9 +8,9 @@ the entry's `size` field):
   centre      distance of the box centre from the image centre in normalised coordinates
               ((x/W, y/H)), divided by the centre-to-corner distance: 0 = centre, 1 = corner
   frequency   training images that contain the gold class in its source dataset (COCO 2017 train; for
-              ADE, the 150-class ADE20K scene-parsing table), from results/rq3/class_frequency.csv;
-              log10, z-scored within each source, since the two datasets differ in size. ADE parts and a
-              few small classes have no count, so models with frequency use the objects that have one.
+              ADE, the full ADE20K index, release 2021_17_01), from results/rq3/class_frequency.csv;
+              log10, z-scored within each source, since the two datasets differ in size. Models with
+              frequency use the objects that have a count (since the full ADE20K index: all of them).
 Finer directions (Adversarial B boxes):
   similarity  cosine between the class names of A and B (sentence-transformers/all-mpnet-base-v2,
               harness/configs/class_similarity.json from branch rq2/forcing-probes, commit df9d74d)
@@ -309,7 +309,7 @@ def _figures_and_report(df, person, models, results, results_strict, paths, args
     print("Logistic regressions fitted by GEE with the picture as the group (exchangeable working correlation, "
           "cluster-robust SEs). Odds ratios per 1 SD for z_ terms, per rank step for `rank` (1 = largest box), "
           "and for single_correct = 1 vs 0. Subset, split and source enter as fixed effects (not shown; in the CSV). "
-          "Frequency: training images with the class (COCO 2017 train; ADE20K 150-class table), log10, z-scored "
+          "Frequency: training images with the class (COCO 2017 train; full ADE20K index), log10, z-scored "
           "within each source.\n")
     shown = ("z_lsize", "rank", "z_centre", "z_lfreq", "single_correct", "z_sim_ab", "z_gap_ab")
     names = {"z_lsize": "size (log)", "rank": "area rank", "z_centre": "centre distance", "z_lfreq": "frequency (log)",

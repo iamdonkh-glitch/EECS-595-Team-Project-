@@ -13,7 +13,7 @@ This folder holds analysis output only. No model was run for it.
 | `rq3_figure3_finer.png` | finer directions 1-3: B=A by A-B class similarity, B-A box gap, B's single-object correctness and B size | `analysis/rq3_figure3.py` |
 | `rq3_figure3.md`, `rq3_regression.csv` | grouped logistic regressions behind Figure 3, tolerant and (as a robustness check) strict parse; every coefficient in the CSV, with a `parser` column | `analysis/rq3_figure3.py` |
 | `rq3_covariates.csv` | the covariates of every object (25,815 lines; model-independent) | `analysis/rq3_figure3.py` |
-| `class_frequency.csv` | training-set frequency of each candidate class (COCO 2017 train; ADE20K from the 150-class scene-parsing table) | `analysis/rq3_class_frequency.py` |
+| `class_frequency.csv` | training-set frequency of each candidate class (COCO 2017 train; ADE20K from the full ADE20K index) | `analysis/rq3_class_frequency.py`, then `analysis/rq3_ade_frequency.py` for the ADE rows |
 | `hand_check_sample.jsonl` | the 100 errors drawn for the hand check (finer direction 4) | `analysis/rq3_hand_check.py sample` |
 | `hand_check_review.csv` | the reader's verdict for each of the 100 items (first reading kept beside the final one) | hand reading |
 | `hand_check_summary.md` | shares of each verdict with Wilson 95% intervals, overall and per category | `analysis/rq3_hand_check.py summarize` |
@@ -205,7 +205,7 @@ Covariates per object, from ROPE's annotation files:
 - **size**: box area as a share of the image (log10 in the models);
 - **area rank**: rank of the box's area among the five boxes (1 = largest);
 - **centre distance**: distance of the box centre from the image centre in normalised coordinates, 0 = centre, 1 = corner;
-- **frequency**: training images that contain the gold class in its source dataset (`class_frequency.csv`), log10, z-scored within each source because COCO and ADE20K differ in size. 24,806 of 25,815 objects have a count (all 12,300 COCO objects and 12,506 of 13,515 ADE objects; see "Class frequency").
+- **frequency**: training images that contain the gold class in its source dataset (`class_frequency.csv`), log10, z-scored within each source because COCO and ADE20K differ in size. All 25,815 objects have a count (12,300 COCO and 13,515 ADE objects; see "Class frequency"). Until 2026-12-04 the ADE counts came from the 150-class table, which left 1,009 ADE objects without a count.
 
 ROPE's box coordinates are in the frame of each entry's `size` field. Most bbox PNGs are rescaled copies of that frame with a strip added on top for the obj tags (see the hand check section), but size share, rank and normalised position do not depend on the scale, so the covariates are computed in the JSON frame.
 
@@ -213,22 +213,25 @@ Logistic regressions are fitted by GEE (binomial, exchangeable working correlati
 
 | model | probe | area rank | centre distance | frequency, all with a count | frequency, without person | frequency, COCO | frequency, ADE | correct alone |
 |---|---|---|---|---|---|---|---|---|
-| mimo-sft-2508 | default | 0.93 [0.91, 0.96]* | 0.95 [0.92, 0.98]* | 1.22 [1.16, 1.28]* | 0.84 [0.80, 0.88]* | 1.46 [1.37, 1.56]* | 1.05 [0.98, 1.12] | 9.74 [8.97, 10.58]* |
-| mimo-sft-2508 | single | 0.92 [0.89, 0.95]* | 0.97 [0.93, 1.00]* | 1.00 [0.95, 1.04] | 0.81 [0.77, 0.85]* | 0.97 [0.91, 1.03] | 1.01 [0.95, 1.09] | - |
-| mimo-rl-2508 | default | 0.95 [0.93, 0.98]* | 0.96 [0.93, 0.98]* | 1.24 [1.18, 1.30]* | 0.89 [0.85, 0.93]* | 1.44 [1.35, 1.53]* | 1.08 [1.01, 1.16]* | 11.79 [10.77, 12.90]* |
-| mimo-rl-2508 | single | 0.93 [0.90, 0.96]* | 0.94 [0.91, 0.98]* | 1.09 [1.04, 1.15]* | 0.82 [0.77, 0.86]* | 1.17 [1.10, 1.25]* | 1.03 [0.96, 1.11] | - |
-| qwen3vl-8b-instruct | default | 0.94 [0.91, 0.97]* | 0.96 [0.93, 1.00]* | 1.21 [1.14, 1.28]* | 0.79 [0.74, 0.84]* | 1.61 [1.49, 1.75]* | 0.96 [0.88, 1.05] | 78.39 [69.41, 88.54]* |
-| qwen3vl-8b-instruct | single | 0.95 [0.92, 0.99]* | 1.00 [0.96, 1.04] | 1.19 [1.12, 1.26]* | 0.85 [0.80, 0.90]* | 1.43 [1.33, 1.54]* | 1.04 [0.95, 1.12] | - |
-| qwen3vl-8b-thinking | default | 0.93 [0.91, 0.95]* | 0.95 [0.92, 0.97]* | 1.24 [1.18, 1.31]* | 0.86 [0.81, 0.90]* | 1.57 [1.47, 1.68]* | 1.02 [0.95, 1.09] | 15.44 [14.07, 16.94]* |
-| qwen3vl-8b-thinking | single | 0.94 [0.91, 0.97]* | 0.99 [0.96, 1.03] | 1.21 [1.15, 1.28]* | 0.82 [0.78, 0.87]* | 1.51 [1.40, 1.62]* | 1.02 [0.95, 1.10] | - |
+| mimo-sft-2508 | default | 0.93 [0.91, 0.96]* | 0.95 [0.92, 0.98]* | 1.32 [1.26, 1.38]* | 0.95 [0.91, 1.00]* | 1.46 [1.37, 1.56]* | 1.22 [1.15, 1.30]* | 9.74 [8.97, 10.58]* |
+| mimo-sft-2508 | single | 0.92 [0.89, 0.95]* | 0.97 [0.93, 1.00]* | 1.09 [1.05, 1.14]* | 0.92 [0.87, 0.96]* | 0.97 [0.91, 1.03] | 1.18 [1.11, 1.25]* | - |
+| mimo-rl-2508 | default | 0.95 [0.93, 0.98]* | 0.96 [0.93, 0.98]* | 1.33 [1.28, 1.40]* | 1.00 [0.95, 1.04] | 1.44 [1.35, 1.53]* | 1.26 [1.18, 1.34]* | 11.79 [10.77, 12.90]* |
+| mimo-rl-2508 | single | 0.93 [0.90, 0.96]* | 0.94 [0.91, 0.98]* | 1.21 [1.16, 1.27]* | 0.95 [0.90, 1.00] | 1.17 [1.10, 1.25]* | 1.24 [1.15, 1.32]* | - |
+| qwen3vl-8b-instruct | default | 0.94 [0.91, 0.97]* | 0.96 [0.93, 1.00]* | 1.32 [1.25, 1.40]* | 0.92 [0.87, 0.98]* | 1.61 [1.49, 1.75]* | 1.16 [1.07, 1.25]* | 78.39 [69.41, 88.54]* |
+| qwen3vl-8b-instruct | single | 0.95 [0.92, 0.99]* | 1.00 [0.96, 1.04] | 1.27 [1.20, 1.35]* | 0.96 [0.90, 1.01] | 1.43 [1.33, 1.54]* | 1.18 [1.09, 1.27]* | - |
+| qwen3vl-8b-thinking | default | 0.93 [0.91, 0.95]* | 0.95 [0.92, 0.97]* | 1.36 [1.29, 1.43]* | 0.98 [0.93, 1.03] | 1.57 [1.47, 1.68]* | 1.22 [1.14, 1.31]* | 15.44 [14.07, 16.94]* |
+| qwen3vl-8b-thinking | single | 0.94 [0.91, 0.97]* | 0.99 [0.96, 1.03] | 1.35 [1.29, 1.43]* | 0.97 [0.92, 1.02] | 1.51 [1.40, 1.62]* | 1.25 [1.17, 1.34]* | - |
 
 1. **Smaller boxes are harder.** Each step down in area rank lowers the odds of a correct answer (OR 0.92 to 0.95 in all eight fits). Size share itself adds little once rank is in the model, since the two are correlated (see `rq3_figure3.md`); the binned plot shows accuracy rising with size share.
 2. **Boxes far from the centre are slightly harder** (OR 0.94 to 0.97 per SD in six of eight fits; not for the two Qwen models under `single`).
-3. **The frequency effect is the class person.**
-   - On all objects with a count, more frequent classes are easier (OR 1.09 to 1.24 per SD in seven of eight fits).
-   - Without person, the sign flips in every fit: more frequent classes are harder (OR 0.79 to 0.89).
-   - The positive effect comes from COCO, where person is 33% of the objects and fills the top frequency quintile (COCO alone: OR 1.17 to 1.61 in seven of eight fits). On ADE20K objects alone frequency has almost no effect (OR 0.96 to 1.08; one fit of eight significant).
-   - With 53 COCO and 46 counted ADE classes, frequency is close to class identity, and the regressions do not model clustering by class. The figure's frequency panel leaves person out.
+3. **More frequent classes are easier; without person the effect is weak.** (Rewritten 2026-12-04 with the full ADE20K counts; see "Class frequency".)
+   - On all objects, more frequent classes are easier in all eight fits (OR 1.09 to 1.36 per SD).
+   - COCO alone (unchanged): OR 1.17 to 1.61 in seven of eight fits. Person is 33% of the COCO objects and fills the top frequency quintile.
+   - ADE alone: more frequent classes are easier in all eight fits (OR 1.16 to 1.26).
+   - Without person: OR 0.92 to 1.00, below 1 and significant in three of eight fits.
+   - The first version of the counts (150-class table, 46 ADE classes) gave a different picture: ADE alone 0.96 to 1.08 (one of eight significant), and without person 0.79 to 0.89 in all eight fits, which this README called a sign flip. That conclusion does not hold with the full counts.
+   - What changed it. A check run, not committed, used the new counts for only the 46 classes counted before: ADE alone 1.01 to 1.16 (seven of eight significant), without person 0.82 to 0.93 (eight of eight). So the corrected counts already make the ADE effect positive. The 17 added classes, which are rarer (median 780 training images against 1,903) and 14 of which are object parts, make it stronger and remove most of the effect without person.
+   - With 53 COCO and 63 ADE classes, frequency is close to class identity, and the regressions do not model clustering by class. The result depends on which classes are counted, so it should be reported with that caveat. The figure's frequency panel leaves person out.
 4. **Under `default`, the strongest predictor is whether the model gets the object right when asked alone** (OR 9.7 for MiMo-SFT, 11.8 for MiMo-RL, 15.4 for Qwen-Thinking and 78.4 for Qwen-Instruct).
 
 **Strict parse.** Every fit above (and every B=A fit below) was repeated with correctness and B=A read from the official strict parser (sections (c) and (d) of `rq3_figure3.md`). Of the 232 coefficients of the covariates shown in these tables, none changes direction. Seven cross p = 0.05, all for MiMo-RL, whose `single` answers the strict parser often cannot read (`\boxed{class}`): six are the size term (for example `single`, all objects: 1.00 tolerant, 0.94 strict) and one is area rank in the ADE-only fit. The conclusions above hold under both parsers.
@@ -294,9 +297,12 @@ So the error rates of Table 3 are upper bounds on true recognition errors: in 39
 ## Class frequency (`class_frequency.csv`, `analysis/rq3_class_frequency.py`)
 
 - **COCO**: instances (and images) per category in the official COCO 2017 train annotations (`annotations_trainval2017.zip`, SHA-256 `113a836d90195ee1f884e704da6304dfaaecff1f023f49b6ca93c4aaae470268`). Every ROPE COCO class is one of the 80 COCO categories.
-- **ADE20K**: training images that contain the class, from `objectInfo150.csv` of the ADE20K scene-parsing benchmark (https://github.com/CSAILVision/sceneparsing, master `e202229`; the file was last changed in `41caa8a`; SHA-256 `5a2c5061143dd3fe55a360960eb71d92ed018fc72e000aa2e7e3fb0399f7a348`). A ROPE class is matched when its name equals one of the benchmark class's names (`matched_name` in the CSV). 46 of the 63 ROPE ADE classes match, covering 12,506 of the 13,515 ROPE ADE objects (92.5%). The 17 without a count are object parts and small or rare objects: apron, arm, balcony, drawer, floors, handle, head, leg, license plate, light source, pane, price tag, rim, roof, shutter, spotlight, windshield. Exact-name matching can join classes that mean different things (ROPE's `base` matched the benchmark's `base;pedestal;stand`).
-- **Measure.** The benchmark table gives image counts only, so the frequency covariate is training images with the class for both sources. `class_frequency.csv` also keeps the COCO instance counts.
-- **To do:** the full ADE20K index (`index_ade20k.pkl`, from https://ade20k.csail.mit.edu/ after registration) would count every ROPE ADE class, parts included, and give instance counts. The site was unreachable on 2026-11-30; replace the ADE column once it can be downloaded.
+- **ADE20K (since 2026-12-04)**: training images that contain the class, as an object or as a part, and its instances in them, from the full index of the release ADE20K_2021_17_01 (`index_ade20k.pkl`, 3,688 classes, 25,574 training images; https://groups.csail.mit.edu/vision/datasets/ADE20K/toolkit/index_ade20k.pkl, linked from https://github.com/CSAILVision/ADE20K and downloadable without sign-in; 817,537,016 bytes, SHA-256 `3022b39cd73f1d3a963ecb4090f4f504e70468b8100e7a8cf564e9134b9b7081`). `analysis/rq3_ade_frequency.py` rewrites the ADE rows of the CSV and copies the COCO rows unchanged. The pickle is read with an unpickler that accepts only the three numpy types the file uses.
+  - **Matching.** An index class matches a ROPE class when one of its comma-separated names equals the ROPE class (`floors` falls back to `floor`). A ROPE class takes the union of the images of all its matches (`matched_name` lists them, most frequent first). Five matches name another object and are left out: for `pot` the toilet entry and `pot, flowerpot` (ROPE's class flowerpot); for `wheel` the bicycle and steering-wheel entries; for `light source` the entry `light, light source` (ROPE's class light).
+  - **Coverage.** All 63 ROPE ADE classes now have a count, including the 17 the 150-class table lacked (apron, arm, balcony, drawer, floors, handle, head, leg, license plate, light source, pane, price tag, rim, roof, shutter, spotlight, windshield; 23 to 10,779 training images).
+  - **Changes for the 46 classes counted before.** Over these classes the log counts correlate at 0.95 with the old ones; the median class has 1.21 times as many training images, since the full release has more images than the benchmark. Seven change by more than a factor of 1.5. Two old counts belonged to other objects: `pot` had the toilet count (395, now 630) and `wheel` the bicycle count (347, now 1,109), because the 150-class table lists pot as a toilet name and wheel as a bicycle name. Five now add part entries or more entries of the same object: `bag` 531 to 920, `base` 411 to 1,667, `column` 800 to 2,331, `window` 4,688 to 9,091 (windows annotated as parts of buildings), and `mountain` 1,691 to 2,598.
+  - **First version (until 2026-12-04)**: `objectInfo150.csv` of the ADE20K scene-parsing benchmark (https://github.com/CSAILVision/sceneparsing, master `e202229`; SHA-256 `5a2c5061143dd3fe55a360960eb71d92ed018fc72e000aa2e7e3fb0399f7a348`), 46 of 63 classes, 12,506 of the 13,515 ROPE ADE objects.
+- **Measure.** Training images with the class, for both sources. `class_frequency.csv` also keeps instance counts for both sources.
 
 ## Reproducing the analyses after Table 3
 
@@ -306,7 +312,10 @@ IN=$HOME/cse595/rq1_inputs                     # the RQ1 files, extracted as abo
 python analysis/rq3_paired.py --out-dir results/rq3 $IN/*/rq1_*.jsonl > results/rq3/rq3_paired.md
 curl -sSfL -o <dir>/objectInfo150.csv https://raw.githubusercontent.com/CSAILVision/sceneparsing/master/objectInfo150.csv
 python analysis/rq3_class_frequency.py --coco-instances <coco>/annotations/instances_train2017.json \
-    --ade150 <dir>/objectInfo150.csv > results/rq3/class_frequency.csv
+    --ade150 <dir>/objectInfo150.csv > <dir>/class_frequency_150.csv
+curl -sSfL -o <dir>/index_ade20k.pkl https://groups.csail.mit.edu/vision/datasets/ADE20K/toolkit/index_ade20k.pkl
+python analysis/rq3_ade_frequency.py --index <dir>/index_ade20k.pkl --frequency <dir>/class_frequency_150.csv \
+    > results/rq3/class_frequency.csv
 git show origin/rq2/forcing-probes:harness/configs/class_similarity.json > $IN/class_similarity.json
 # a Python 3.11 venv with numpy 2.2.6, pandas, statsmodels 0.15, matplotlib 3.11 (the team venv has none of the last three)
 $PLOT_PY analysis/rq3_figure3.py --similarity $IN/class_similarity.json --out-dir results/rq3 $IN/*/rq1_*.jsonl \
@@ -319,4 +328,4 @@ $PLOT_PY analysis/rq3_hand_check.py sample --review-dir <outside the repo> \
 
 ## Open items
 
-- **Full ADE20K frequencies.** Replace the ADE column of `class_frequency.csv` with counts from the full ADE20K index once https://ade20k.csail.mit.edu/ can be reached (unreachable on 2026-11-30), then rerun `analysis/rq3_figure3.py` and update the report's frequency sentences.
+- **Report sentences on frequency.** Done in this README on 2026-12-04 (full ADE20K counts, `rq3_figure3.py` rerun). The report's frequency sentences, once `taxonomy.tex` exists, should follow point 3 of "Figure 3" above, not the first version.
