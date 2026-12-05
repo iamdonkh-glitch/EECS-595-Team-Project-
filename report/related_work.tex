@@ -1,6 +1,8 @@
 % Related Work, Yuzhang Mei. PROPOSAL TEXT, 2026-11-28: copied unchanged from the submitted proposal,
 % the version submitted on 2026-11-02; proposal/main.tex in this repository is an older draft (Section "Related Work", uncommented text only;
 % the commented-out "RL against hallucination" paragraph is left out). Yuzhang Mei updates it for the final report.
+% UPDATED 2026-11-30 (Yuzhang Mei): added the paragraph "Error analysis" for Section~\ref{sec:taxonomy}, with three
+% new references (rohrbach2018chair, zhou2024lure, northcutt2021labelerrors) in references.bib; check their entries.
 % Needs the proposal's references.bib.
 \providecommand{\tbd}{\textcolor{red}{TBD}}
 
@@ -13,4 +15,4 @@
 
 \paragraph{Inertia and error propagation.} \citet{sanchezvillegas2026reasoning} show that reasoning VLMs follow misleading text cues placed beside the image. \citet{zhu2026textualinertia} inject errors into reasoning chains and find that models self-correct in under 10\% of cases, and MM-Snowball~\citep{jiang2026mmsnowball} shows early errors compounding across dialogue turns. All three study planted or erroneous context. In ROPE's Adversarial items the pull comes from the model's own \emph{correct} answers, so methods that detect and repair earlier errors do not apply.
 
-
+\paragraph{Error analysis.} CHAIR~\citep{rohrbach2018chair} counts objects that captions mention but images lack, and LURE~\citep{zhou2024lure} traces object hallucination in large VLMs to object co-occurrence, the model's uncertainty and the position of an object in the generated text. We split wrong labels by where the named class comes from (another queried box, elsewhere in the image, or nowhere in it) and relate errors to the size, position and class frequency of each box. Benchmarks also contain label errors~\citep{northcutt2021labelerrors}, so we read a sample of ROPE errors by hand to bound how many of them are errors of the gold label.
