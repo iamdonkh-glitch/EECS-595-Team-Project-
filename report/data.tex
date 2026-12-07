@@ -1,4 +1,5 @@
 % Data section, Xiangchen Song. DRAFT, 2026-11-28.
+% 2026-12-07 language pass: "class of the object"; folder -> split; B named as the odd object.
 % Item counts: rows of the RQ1 files of all four models (one row per ROPE entry; checked equal for
 % every model and probe) and n img in Table 1 of analysis/rq1_table.py run on all four models
 % (rq1_4models_tables.md). Dataset facts: harness/README.md and proposal/main.tex on main.
@@ -7,13 +8,13 @@
 \section{Data}
 \label{sec:data}
 
-ROPE~\citep{chen2024rope} draws five numbered boxes on an image and asks for the object in each box,
-chosen from a list of 50 candidate classes. Its images come from MSCOCO panoptic~\citep{lin2014coco}
+ROPE~\citep{chen2024rope} draws five numbered boxes on an image and asks for the class of the object in
+each box, chosen from 50 candidates. Its images come from MSCOCO panoptic~\citep{lin2014coco}
 and ADE20K~\citep{zhou2019ade20k}. We use all 5,163 items (Table~\ref{tab:data}). Seen is ROPE's
-train folder and Unseen its validation folder; their candidate lists differ, so we report them
+train split and Unseen its validation split; their candidate lists differ, so we report them
 separately. Homogeneous items show five objects of one class, Heterogeneous items five classes, and
-In-the-Wild items any mix. An Adversarial item shows four objects of one class A and one object of
-another class, which we call B. Each of the 502 Adversarial images appears in both orders, with B as
+In-the-Wild items any mix. An Adversarial item shows four objects of one class A and one object, B,
+of another class. Each of the 502 Adversarial images appears in both orders, with B as
 box 5 (AAAAB) and as box 1 (BAAAA).
 
 \begin{table}[t]
