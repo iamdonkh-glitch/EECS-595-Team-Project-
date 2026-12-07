@@ -1,4 +1,6 @@
-% RQ1 section, Xiangchen Song. DRAFT, 2026-11-28.
+% RQ1 section, Xiangchen Song. DRAFT, 2026-11-28; REVISED 2026-12-07: opening restates RQ1 for the MiMo
+% pair (both models reason) and the hypotheses' predictions; closing paragraph reads the results against
+% them, from the numbers already in this section.
 % Every number comes from analysis/rq1_table.py (main, 52429fe) run once on the RQ1 files of all four
 % models (rq1_4models_tables.md, rq1_4models_table1.csv), except the cut-call totals per probe, which
 % are sums of Table 1 cells, and the parser-audit counts, which come from the MiMo-RL and Qwen-Instruct
@@ -9,8 +11,14 @@
 \section{RQ1: reasoning and accuracy by class composition}
 \label{sec:rq1}
 
-RQ1 asks whether, on ROPE, reasoning versions hallucinate more or less than non-reasoning versions of
-the same base model, by class composition. Table~\ref{tab:rq1} gives the results.
+RQ1 asks how reasoning post-training changes accuracy on ROPE relative to the same base model, by
+class composition. In the MiMo pair both models reason, so the comparison measures the added RL
+stage; in the Qwen pair it measures reasoning post-training as a whole. Amplification predicts that
+MiMo-RL and Qwen-Thinking fall further behind their partners under Default than under Single-object,
+except on Homogeneous items, and correction predicts the reverse (Section~\ref{sec:intro}). We report
+per-object accuracy over all five boxes; how often B is labelled A is reported in
+Sections~\ref{sec:forcing}, \ref{sec:budget} and~\ref{sec:taxonomy}. Table~\ref{tab:rq1} gives the
+results.
 
 \begin{table*}[t]
 \centering\small
@@ -111,3 +119,14 @@ Qwen-Instruct and Qwen-Thinking. B asked last (AAAAB) scores 42.2\%, 40.7\%, 49.
 Qwen-Instruct keeps B near its Single-object level when B comes first (56.0\% against 57.2\%). These
 B numbers are descriptive, since we run no test on the B box alone. Section~\ref{sec:forcing} tests
 how the labels before B change it.
+
+\paragraph{Accuracy gives no sign of amplification.} Amplification predicts that MiMo-RL and
+Qwen-Thinking fall further behind their partners under Default than under Single-object. On all
+images they do: MiMo-RL is $-1.9$ to $+1.7$ points from MiMo-SFT under Default against $+1.5$ to
+$+3.8$ under Single-object, and Qwen-Thinking is $-3.5$ to $-17.9$ points from Qwen-Instruct against
+$-2.4$ to $-7.3$. Most of the extra Default loss comes from cut calls. On images where neither call
+was cut, which we report without tests, MiMo-RL is ahead of MiMo-SFT in seven of eight Default cells
+($+2.0$ to $+6.0$), and Qwen-Thinking's Default gap ($-1.5$ to $-7.1$) is within 1.6 points of its
+Single-object gap ($-1.8$ to $-5.9$) in every cell. What remains is a recognition gap, not an effect
+of the earlier answers. Whether reasoning changes the pull on B is a question for B=A, which
+Sections~\ref{sec:forcing}, \ref{sec:budget} and~\ref{sec:taxonomy} measure directly.
