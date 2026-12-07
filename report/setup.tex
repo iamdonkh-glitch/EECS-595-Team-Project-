@@ -3,6 +3,8 @@
 % four results READMEs: results/qwen3vl-8b-instruct (main), results/mimo-rl-2508 (rq2/forcing-results),
 % results/mimo-sft-2508 (rq1/mimo-sft-2508), results/qwen3vl-8b-thinking (rq1/qwen3vl-8b-thinking).
 % Statistics as implemented in analysis/rq1_table.py (main).
+% 2026-12-07: Scoring states how unparsable answers count (rope_runner/scoring.py strict_score and
+% tolerant_score; analysis/rq1_table.py scores per box from the correct flags, not moh_total).
 % Needs the proposal's references.bib.
 
 \section{Setup}
@@ -28,7 +30,10 @@ one model. Qwen-Thinking ran on a different GPU type from the other three
 \paragraph{Scoring.} We report per-object accuracy: correct boxes over scored boxes. The
 \emph{strict} parser is ROPE's official one. The \emph{tolerant} parser also reads other answer
 formats, such as \texttt{\textbackslash boxed\{...\}}, and maps the text to a candidate class; it is
-primary, with strict scores beside it. A call that reaches the token limit is \emph{cut}. Every
+primary, with strict scores beside it. Under either parser, a box whose answer the parser cannot map
+to a candidate class counts as wrong and stays in the denominator. ROPE's own scorer adds the five
+boxes of an unparsable Default answer to the denominator twice; we count them once, so our strict
+scores follow ROPE's rule most closely under Single-object. A call that reaches the token limit is \emph{cut}. Every
 object a cut call answers counts as wrong and stays in the denominator, and each comparison is
 repeated on the images where no call was cut. We read parsed rows by hand for two models: 200 rows of
 Qwen-Instruct and 100 of MiMo-RL.

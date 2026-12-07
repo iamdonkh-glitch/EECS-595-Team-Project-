@@ -1,6 +1,11 @@
 % RQ1 section, Xiangchen Song. DRAFT, 2026-11-28; REVISED 2026-12-07: opening restates RQ1 for the MiMo
 % pair (both models reason) and the hypotheses' predictions; closing paragraph reads the results against
 % them, from the numbers already in this section.
+% 2026-12-07: comparison with published results added: GPT-4o 53.74 and the other entries (max 52.28,
+% GLaMM) from the ROPE leaderboard (multi-object-hallucination.github.io, Single-Object, Het., Unseen);
+% o1 60.20 from Liu et al. (arXiv 2411.18142, Table 2). Our values: rq1_4models_tables.md, Table 1 rows
+% Heterogeneous / single / Unseen (tolerant and strict) and the pair rows for the +3.4, -7.3 and
+% strict -16.7 gaps. Checked by an independent fact-check pass on 2026-12-07; its corrections are applied.
 % Every number comes from analysis/rq1_table.py (main, 52429fe) run once on the RQ1 files of all four
 % models (rq1_4models_tables.md, rq1_4models_table1.csv), except the cut-call totals per probe, which
 % are sums of Table 1 cells, and the parser-audit counts, which come from the MiMo-RL and Qwen-Instruct
@@ -119,6 +124,21 @@ Qwen-Instruct and Qwen-Thinking. B asked last (AAAAB) scores 42.2\%, 40.7\%, 49.
 Qwen-Instruct keeps B near its Single-object level when B comes first (56.0\% against 57.2\%). These
 B numbers are descriptive, since we run no test on the B box alone. Section~\ref{sec:forcing} tests
 how the labels before B change it.
+
+\paragraph{Comparison with published results.} We compare on the one setting where a reasoning
+model has a published ROPE score: Single-object probing on Heterogeneous Unseen items. There
+\citet{liu2025imagination} report 60.2\% for o1, and on ROPE's leaderboard~\citep{chen2024rope}
+GPT-4o scores 53.7\% and every other entry 52.3\% or less. On the same setting (246 images; 95\% CIs
+about 5 points wide) we measure 49.6\% for MiMo-SFT, 53.0\% for MiMo-RL, 61.0\% for Qwen-Instruct and
+53.7\% for Qwen-Thinking. GPT-4o's score lies inside the CIs of MiMo-RL and Qwen-Thinking, o1's inside
+that of Qwen-Instruct, and MiMo-SFT is 4.1 points below GPT-4o. Strict scores, which use ROPE's
+matching rule, are within 0.1 points of these except for MiMo-RL (32.8\%). The published gap between
+o1 and GPT-4o ($+6.5$ points) has the sign of the MiMo pair under the tolerant parser ($+3.4$; $-16.7$
+under the strict one) and not of the Qwen pair ($-7.3$). It does not isolate reasoning: the two
+models differ in training that is not published, and their scores come from different runs. The
+leaderboard does not define its metric, and \citet{liu2025imagination} point to ROPE's setting
+without stating the prompt, decoding or scorer they used for o1, so these comparisons are
+approximate.
 
 \paragraph{Accuracy gives no sign of amplification.} Amplification predicts that MiMo-RL and
 Qwen-Thinking fall further behind their partners under Default than under Single-object. On all
