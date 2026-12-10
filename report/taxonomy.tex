@@ -20,11 +20,11 @@ checked in this order: \emph{truncated} (its call reached the token limit, which
 scores as wrong even if the cut answer parses), \emph{unparsed}, \emph{correct}, \emph{B=A} (the odd box
 B of an Adversarial item labelled with the class of the other four, in both orders), \emph{borrowed}
 (the class of another of the five boxes), \emph{off-list} (not a candidate class), \emph{in-image} (a
-candidate class that ROPE annotates elsewhere in the same image but on none of the five boxes) and
+candidate class that ROPE annotates in the image but on none of the five boxes) and
 \emph{invented} (a candidate class not annotated in the image). The share of correct objects therefore
 equals the accuracy in Table~\ref{tab:rq1}. Comparisons are paired on the same objects (exact McNemar test,
-bootstrap CI over images, Holm within each family). Table~\ref{tab:taxonomy} gives the composition of
-the errors.
+bootstrap CI over images, Holm within each family). Table~\ref{tab:taxonomy} gives the error
+composition.
 
 \begin{table}[t]
 \centering\small
@@ -52,36 +52,36 @@ off-list. B=A exists only on Adversarial items (3,340 of the 12,880 objects).}
 
 \paragraph{Reasoning trades wrong labels for truncation.} Under Default, calls cut at the token limit
 account for about a third of the errors of MiMo-RL and Qwen-Thinking (31.6 to 36.2\% on both splits),
-against 16.0\% for MiMo-SFT and at most 0.6\% for Qwen-Instruct. Paired on the same objects, RL raises
-the share of truncated objects by 5.6 (Seen) and 7.3 (Unseen) points and lowers every error that carries
-a label: borrowed by 2.3 and 2.6, in-image by 2.0 and 2.1, and invented by 0.9 and 1.5 points (Holm
-$p\le0.002$). On objects that neither call cut these drops are about half as large, so part of them is
-labels replaced by truncation. Under Single, where truncation does not differ, RL still makes 1.5 points
-fewer in-image errors on both splits. Qwen-Thinking does not reduce wrong labels. Under Default it adds
-12.1 and 13.8 points of truncation and stays within one point of Qwen-Instruct on borrowed, in-image and
-invented labels (only borrowed on Unseen differs, $-0.8$, Holm $p=0.016$); under Single it makes more
-borrowed ($+1.2$, $+1.4$) and in-image errors ($+1.5$, $+1.4$; Holm $p<10^{-5}$).
+against 16.0\% for MiMo-SFT and at most 0.6\% for Qwen-Instruct. RL raises the share of truncated
+objects by 5.6 (Seen) and 7.3 (Unseen) points and lowers every label-bearing error: borrowed by 2.3 and
+2.6, in-image by 2.0 and 2.1, and invented by 0.9 and 1.5 points (Holm $p\le0.002$). On objects that
+neither call cut, these drops are about half as large, so part of them comes from labels replaced by
+truncation. Under Single-object, where truncation does not differ, RL still makes 1.5 points fewer in-image
+errors on both splits. Qwen-Thinking does not reduce wrong labels. Under Default it adds 12.1 and 13.8
+points of truncation and stays within one point of Qwen-Instruct on borrowed, in-image and invented
+labels (only borrowed on Unseen differs, $-0.8$, Holm $p=0.016$). Under Single-object it makes more borrowed
+($+1.2$, $+1.4$) and in-image errors ($+1.5$, $+1.4$; Holm $p<10^{-5}$).
 
-\paragraph{Most wrong labels name something in the image.} Of the wrong labels that name a candidate
-class none of the five boxes has, 54 to 65\% name a class that ROPE annotates elsewhere in the same image.
+\paragraph{Most wrong labels name something in the image.} Of the wrong labels that give a candidate
+class absent from all five boxes, 54 to 65\% name a class that ROPE annotates elsewhere in the same image.
 In-image errors outnumber invented ones in every Unseen row of Table~\ref{tab:taxonomy} and in six of
 the eight Seen rows. Counting B=A and borrowed labels too, 73 to 83\% of the wrong candidate labels on
-Unseen (67 to 77\% on Seen) name a class that is present in the image.
+Unseen (67 to 77\% on Seen) name a class present in the image.
 
-\paragraph{B=A comes partly from the image itself.} B is labelled A under Single too, where no earlier
+\paragraph{B=A comes partly from the image itself.} B is labelled A under Single-object too, where no earlier
 answer exists: 15.9 to 26.6\% of B boxes on Unseen AAAAB and 21.0 to 27.8\% on BAAAA. We therefore read
-self-induced inertia as the increase of B=A from Single to Default on the same B boxes. It is significant
+self-induced inertia as the increase in B=A from Single-object to Default on the same B boxes. This increase is significant
 in both orders and both splits for MiMo-SFT ($+9.5$ to $+18.3$ points), including BAAAA, where B is the
 first label of the answer; for MiMo-RL in AAAAB on both splits and in BAAAA on Unseen; and for
-Qwen-Instruct only in AAAAB ($+11.9$, $+15.9$). The increases for Qwen-Thinking ($+2.4$ to $+7.7$) do
-not survive Holm. Between the two versions of one base model, no B=A difference survives Holm for MiMo;
-Qwen-Thinking labels B as A more often than Qwen-Instruct on Unseen BAAAA under Default ($+8.1$, Holm
-$p=0.009$) and on Unseen AAAAB under Single ($+6.6$, Holm $p=0.025$).
+Qwen-Instruct only in AAAAB ($+11.9$, $+15.9$). Qwen-Thinking's increases ($+2.4$ to $+7.7$) do not
+survive Holm. Within the MiMo pair, no B=A difference survives Holm, but Qwen-Thinking labels B as A
+more often than Qwen-Instruct on Unseen BAAAA under Default ($+8.1$, Holm $p=0.009$) and on Unseen
+AAAAB under Single-object ($+6.6$, Holm $p=0.025$).
 
 \paragraph{Object covariates.} Logistic regressions fitted by GEE (Appendix~\ref{app:taxonomy}) find
 smaller boxes, boxes far from the image centre and rarer classes harder in nearly all eight model and
 probe fits. Under Default the strongest predictor is whether the model names the object correctly when
-it is asked alone (OR 9.7 to 78.4).
+asked alone (OR 9.7 to 78.4).
 
 \paragraph{What predicts B=A.} On uncut B boxes (Figure~\ref{fig:taxonomy}b in Appendix~\ref{app:taxonomy}), the similarity of the
 A and B class names (cosine of sentence embeddings, the table used for C near / far in
@@ -89,7 +89,7 @@ Section~\ref{sec:forcing}) predicts nothing (OR 0.88 to 1.17, every CI includes 
 to the nearest A box predicts the most: B boxes that touch or overlap an A box are labelled A far more
 often (OR 0.50 to 0.72 per SD in all eight fits). Under Default, B=A falls mostly on B boxes that the
 model also misses alone (46.2 to 57.1\% of them, against 10.8 to 20.3\% of the B boxes it names
-correctly alone). Self-induced inertia thus mostly hits objects that are already hard, but between one
+correctly alone). Self-induced inertia thus mainly hits objects that are already hard, but between one
 in five and one in ten B boxes that a model names correctly alone still become A when all five boxes are
 asked together.
 

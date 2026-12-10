@@ -13,17 +13,17 @@
 \label{sec:discussion}
 
 \paragraph{The labels that pull B are mostly the ones the model writes just before it.} In three of
-the four models, B is drawn toward A by the labels that come before it in the model's own output, not
+the four models, B is drawn toward A by the labels that precede it in the model's own output, not
 by where B sits in the prompt. Qwen-Instruct answers without reasoning, one label after another. Asking
 all five objects at once raises its B=A over Single-object by 15.9 points when B is the last box
-(AAAAB, Holm $p<10^{-11}$), but only by 2.4 points, not significant, when B is the first (BAAAA); given
-labels pull it in both orders because it continues from them. The MiMo models instead rewrite all five
+(AAAAB, Holm $p<10^{-11}$), but only by 2.4 points, not significant, when B is the first (BAAAA). Given
+labels pull Qwen-Instruct in both orders because it continues from them. The MiMo models instead rewrite all five
 labels in box order, and given labels pull them only in AAAAB, where that rewrite puts four A labels
-before B. Inertia in this task is therefore tied to the order of generation, which fits the lower B=A
+before B. Inertia in this task is therefore tied to the order of generation, consistent with the lower B=A
 of Single-object querying, where each box is answered with nothing written before it. Qwen-Thinking is
 the exception: four given labels still raise its B=A in BAAAA by 5.7 points, although B is the first
-label of its answer. Its reasoning shows one route. It often goes back to the given labels as ``the
-example in the problem statement'' and decides that all five boxes share one class; by a keyword count
+label of its answer. Its reasoning shows one route: it often goes back to the given labels as ``the
+example in the problem statement'' and decides that all five boxes share one class. By a keyword count,
 it refers to them in 81\% of the 21 BAAAA images where the labels turn B into A, against 52\% of those
 where B stays correct.
 
@@ -35,26 +35,26 @@ A box, and in 9 of them the reasoning numbers the boxes in the order it scans th
 tags. Without these images the rise is 5.1 points. The placement probe also points at the reasoning:
 true labels written after MiMo-RL's reasoning leave B=A at the Default level, while the same labels
 placed before it raise B=A by 13.2 points. The think--answer check of Section~\ref{sec:budget} agrees: in
-every checked trace the class the reasoning finally gives B is the class in the answer, so when the
+every checked trace the reasoning's final class for B is the one in the answer, so when the
 answer is A, the reasoning has already turned B into A. Qwen-Thinking also follows true labels written
 into its answer (Section~\ref{sec:forcing}), so a reasoning model can carry this inertia in its
-reasoning, in its answer, or in both.
+reasoning, its answer or both.
 
 \paragraph{RL adds a re-check, but the pull remains.} MiMo-SFT and MiMo-RL share their base model, so
 their differences come from RL training. Only MiMo-RL re-checks a wrong answer line: after four forced C
-labels it keeps writing in 62--76\% of items and undoes much of the forced label, while MiMo-SFT
+labels it keeps writing in 62--76\% of items and undoes much of their pull, while MiMo-SFT
 writes one label and stops (Section~\ref{sec:forcing}). This is far more self-correction than the under 10\% that \citet{zhu2026textualinertia} report for errors
 injected into the reasoning, probably because here the error contradicts reasoning the model has just
 finished. The dose effect of true labels is also about half as large after RL: 2.6 points of B=A per
 label on AAAAB (95\% CI 1.7--3.6) against 5.0 (3.9--6.1) for MiMo-SFT, and 2.1 against 5.1 on Seen. RL
 does not remove the pull: four correct labels still raise MiMo-RL's B=A on AAAAB by 13.2 points over
 Default (MiMo-SFT: 17.4). Under Default itself RL changes B=A little (34.1\% against 29.3\% on Unseen
-AAAAB; no difference between the two survives Holm, Section~\ref{sec:taxonomy}), and overall accuracy
+AAAAB; no difference survives Holm, Section~\ref{sec:taxonomy}), and overall accuracy
 stays within 2 points (Section~\ref{sec:rq1}).
 
-\paragraph{Rejecting a wrong label is not resisting inertia.} The proposal expected that methods which
-detect and repair errors would not help, because in Adversarial items the pull comes from correct
-labels. The counterfactual probe supports this. The three reasoning models reject a wrong class given in
+\paragraph{Rejecting a wrong label is not resisting inertia.} The proposal expected methods that
+detect and repair errors not to help, because in Adversarial items the pull comes from correct
+labels. The counterfactual probe supports this: the three reasoning models reject a wrong class given in
 the prompt (B labelled C in at most 2.4\% of items) and relabel those boxes themselves, mostly as A,
 while B=A stays at 33.8 to 43.1\% on Unseen AAAAB. Qwen-Instruct follows the wrong class instead (B
 labelled C in 41.0\% of AAAAB items). Whether a model trusts the labels it is given and whether its own
@@ -68,12 +68,12 @@ fifth box by 6.5 points for MiMo-RL and 10.6 for Qwen-Instruct. The models treat
 evidence about each other, which is often right in natural scenes and wrong exactly when one object
 differs. Two kinds of fix follow, neither tested beyond the Single-object baseline. At inference,
 asking each box separately removes the earlier labels, at five times the calls. In training, a
-per-object reward with a penalty for labelling B as A, the stretch goal of our proposal that we did not
-reach, would target the case our probes isolate, where the earlier labels are correct and B is not.
+per-object reward with a penalty for labelling B as A, the unreached stretch goal of our
+proposal, would target the case our probes isolate, where the earlier labels are correct and B is not.
 
-\paragraph{What we learned.} Three lessons from the project reach beyond inertia. The scoring protocol
+\paragraph{What we learned.} Three lessons reach beyond inertia. The scoring protocol
 can decide a result: the strict and tolerant parsers give the MiMo pair opposite signs, and calls cut at
-the token limit account for most of the reasoning models' Default deficit, so both have to be reported.
+the token limit account for most of the reasoning models' Default deficit, so the parser and the cut rate must be reported.
 Controls carried the analysis: Single-object probing showed that much of B=A is a recognition error, and
 the BAAAA order separated where B sits from what was written before it. Automatic readings need a check:
 the trace-reading rule was right for 95\% of B objects, yet wrong in every checked case of the small

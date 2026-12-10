@@ -14,9 +14,9 @@
 \section{Forcing probes: what the earlier labels do to B}
 \label{sec:forcing}
 
-RQ1 shows that B is named less often when all five objects are asked together than when it is asked
-alone. The forcing probes ask whether that gap comes from the labels of the other four objects. They
-replace the model's own earlier answers with labels we choose and measure what happens to B.
+RQ1 shows that B is named less often when all five objects are asked together than when asked alone.
+The forcing probes test whether that gap comes from the labels of the other four objects by
+replacing the model's own earlier answers with labels we choose and measuring what happens to B.
 
 \paragraph{Probes.} All probes use the 502 Adversarial images in both orders (Seen 168, Unseen 334 per
 order), the official multi-object prompt and greedy decoding. \emph{Incremental teacher forcing} is
@@ -28,9 +28,9 @@ the question in the text. The \emph{counterfactual prefix} (CF) is the one-shot 
 labels replaced by one wrong class C that is not in the image. \emph{Dose} gives only the first
 $n\in\{0,\dots,3\}$ of the four labels; $n=0$ keeps the one-shot format, so comparing with $n=0$
 isolates the labels. \emph{Placement} writes the labels as the start of the model's own answer (after
-its reasoning) instead of into the user turn. Two further variants choose C near to or far from A, and
-run one-shot teacher forcing on Homogeneous items, where following the labels is correct
-(Appendix~\ref{app:forcing}).
+its reasoning) instead of into the user turn. Two further variants are in Appendix~\ref{app:forcing}:
+one chooses C near to or far from A, and the other runs one-shot teacher forcing on Homogeneous items,
+where following the labels is correct.
 
 \paragraph{Measures.} For each B we record whether it is named correctly, labelled A (inertia) or
 labelled C, under the shared protocol. Every comparison is paired on the same images (exact McNemar
@@ -59,7 +59,7 @@ CF in answer (B labelled C) & 79.0 & 86.5 & 36.8 & 56.3 & 83.5 & 83.2 & 64.4 & 5
 \caption{B labelled A (\%) on Unseen Adversarial items under each probe (tolerant parser; the two
 ``B labelled C'' rows give B labelled C instead). ``In answer'': the given labels are written as the
 start of the model's answer; the label scored is the first one it writes for B. $^{*}$: differs from
-Default, Holm-adjusted $p<0.05$ (exact McNemar, paired). For both MiMo models, B=A under Default and
+Default, Holm-adjusted $p<0.05$ (exact McNemar). For both MiMo models, B=A under Default and
 every probe above differs from Single-object at Holm $p<0.01$; for Qwen-Thinking, Default does not
 (Holm $p=0.10$ and $0.08$). Seen, accuracy and strict scores: \nolinkurl{results/<model>/forcing_tables.md}
 in our repository.}
@@ -69,9 +69,9 @@ in our repository.}
 \paragraph{Correct labels pull B toward A when B is box 5.} On MiMo-RL, stating the four true A labels
 raises B=A on AAAAB from 29.3\% (Default) to 42.5\% (one-shot; $+13.2$ points, Holm $p<10^{-5}$) and
 to 40.7\% (incremental; $+11.4$), against 18.9\% when B is asked alone (Table~\ref{tab:forcing}). The
-rise holds on images where no call was cut ($+11.4$). The effect grows with the number of labels given
-(Figure~\ref{fig:dose} in Appendix~\ref{app:forcing}): B=A rises by 2.6 points per label (95\% CI 1.7--3.6, permutation $p<0.001$),
-from 32.9\% with none to 42.5\% with all four. The pull is stronger in MiMo-SFT. Its dose slope on
+rise holds on images where no call was cut ($+11.4$). It grows with the number of labels given
+(Figure~\ref{fig:dose} in Appendix~\ref{app:forcing}): B=A rises by 2.6 points per label (95\% CI
+1.7--3.6, permutation $p<0.001$), from 32.9\% with none to 42.5\% with all four. The pull is stronger in MiMo-SFT. Its dose slope on
 AAAAB is 5.0 points per label, about twice MiMo-RL's, and B=A reaches 51.5\% with all four labels: 17.4
 points above its own Default (34.1\%, Holm $p<10^{-5}$), against 13.2 for MiMo-RL. RL thus weakens the
 pull rather than only lowering the baseline. Qwen-Instruct is pulled as well (2.7 points per label), and
@@ -80,42 +80,41 @@ raising its B=A from 29.9\% to 41.6\%. Seen items point the same way (Appendix~\
 
 \paragraph{When B is box 1, the same labels barely matter.} In BAAAA the one-shot prompt also lists
 the four A labels before asking B, yet MiMo-RL's B=A rises only 2.7 points (not significant) and the
-dose slope is 0.8 points per label (Holm $p=0.10$). The text order of labels and question is the same
-in both orders, so the pull depends on where B sits among the boxes. The model's answers suggest why: in
+dose slope is 0.8 points per label (Holm $p=0.10$). Since the prompt order is the same as in AAAAB, the
+pull depends on where B sits among the boxes. MiMo-RL's answers suggest why: in
 99.7--100\% of answered rows it rewrites all five labels in box order rather than continuing from the
 given ones, so in AAAAB it writes A four times just before B, and in BAAAA it writes B first. MiMo-SFT
 and Qwen-Thinking also rewrite the list (all 34 checked answers of each). Qwen-Instruct does not: in 27
-of 34 checked answers it continues from the given labels and writes B right after them, and it is also
-pulled in BAAAA (one-shot $+7.5$ points, Holm $p<0.001$; 1.6 points per label). For these three models,
-what matters is what the model has just written before B, not where B sits in the prompt. Qwen-Thinking
+of 34 checked answers it continues from the given labels and writes B right after them, and it is
+pulled in BAAAA too (one-shot $+7.5$ points, Holm $p<0.001$; 1.6 points per label). For MiMo-RL,
+MiMo-SFT and Qwen-Instruct, what matters is what the model has just written before B, not where B sits in the prompt. Qwen-Thinking
 does not fit this rule: B is the first label of its BAAAA answer, yet its dose slope there is 1.5 points
 per label (95\% CI 0.7--2.3, Holm $p<0.001$), and all four labels raise B=A by 5.7 points.
 Section~\ref{sec:discussion} returns to this.
 
 \paragraph{The model rejects a wrong class but still drifts to A.} Under CF, MiMo-RL almost never
 copies C: B is labelled C in 0.3--1.2\% of items, and C survives on any of the four given boxes in
-under 2\% of answers. Instead the model relabels those boxes, mostly as A (64.1\% Unseen, 74.5\% Seen
-of answers), and B=A still rises on AAAAB ($+6.3$, Holm $p=0.04$). Here the A labels before B are the
-model's own, which is the self-induced part of RQ2; CF also changes the question, so this probe alone
+under 2\% of answers. Instead the model relabels those boxes, mostly as A (64.1\% of Unseen and 74.5\%
+of Seen answers), and B=A still rises on AAAAB ($+6.3$, Holm $p=0.04$). Here the A labels before B are
+the model's own (the self-induced part of RQ2), but CF also changes the question, so this probe alone
 does not separate the two causes. MiMo-SFT (B labelled C in 0--2.4\% of items) and Qwen-Thinking
 (0.9--1.8\%) behave the same way. Qwen-Instruct does not: it copies C onto B in 41.0\% of AAAAB and
 21.0\% of BAAAA items, and B=A falls well below Default. A C whose name is close to A is copied onto B
-more often than a random or distant one, by 1.8 to 5.7 points, but B=A does not change with it
+1.8 to 5.7 points more often than a random or distant one, but B=A does not change
 (Appendix~\ref{app:forcing}).
 
 \paragraph{Following labels helps when they are right.} On Homogeneous items, the same one-shot probe
 raises MiMo-RL's accuracy on box 5 from 80.4\% to 86.9\% ($+6.5$, Holm $p<10^{-3}$) and Qwen-Instruct's
-from 85.3\% to 95.9\% ($+10.6$). The labels are not ignored; the model leans on them whether or not the
-object matches.
+from 85.3\% to 95.9\% ($+10.6$). The model leans on the labels whether or not they match the object.
 
 \paragraph{Labels written as the model's own answer.} When the four true labels are written as the start
 of MiMo-RL's answer, after its reasoning, its first label for B on AAAAB is A in 32.6\% of items: close
 to Default ($+3.3$ points, not significant) and well below the 42.5\% for the same labels in the user
 turn. The true labels thus pull B toward A mainly through the reasoning that follows them. A wrong class
 behaves differently. After four forced C labels, MiMo-RL's first label for B is C in 36.8\% (AAAAB) and
-56.3\% (BAAAA) of items, against at most 1.2\% with the same labels in the user turn. It often notices,
-keeps writing in 62--76\% of items (typically ``Wait, no, that's wrong'' and a re-check), and by the end
-of the answer B is C in 8.4\% and 26.0\%. MiMo-SFT and Qwen-Instruct never re-check (B is C in 79.0 to
-86.5\% of items), and Qwen-Thinking keeps writing in at most 0.3\%. Qwen-Thinking also follows true
-labels in its own answer as much as in the user turn: on AAAAB, B=A is 44.9\% against 41.6\%, and 12.9
+56.3\% (BAAAA) of items, against at most 1.2\% with the same labels in the user turn. MiMo-RL often
+notices and keeps writing (62--76\% of items; typically ``Wait, no, that's wrong'' and a re-check), and
+by the end of the answer B is C in 8.4\% and 26.0\%. MiMo-SFT and Qwen-Instruct never re-check (B is C
+in 79.0 to 86.5\% of items), and Qwen-Thinking keeps writing in at most 0.3\%. Unlike MiMo-RL,
+Qwen-Thinking follows true labels in its own answer as much as in the user turn: on AAAAB, B=A is 44.9\% against 41.6\%, and 12.9
 points above Default (Holm $p<10^{-5}$). Appendix~\ref{app:forcing} gives the full results.

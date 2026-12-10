@@ -59,18 +59,18 @@ Adversarial   & Seen   & $-0.5$ & $+2.0$ & $+3.7^{*}$ & $+4.0$ & $-9.5^{*}$ & $-
 \bottomrule
 \end{tabular}
 \caption{RQ1 results, tolerant parser, per-object accuracy with cut calls scored wrong. Images per
-row are as in Table~\ref{tab:data} (Adversarial pools AAAAB and BAAAA: 336 Seen, 668 Unseen).
-(b)~``all'': every image; ``uncut'': only images where no call of either model was cut (172 to 1,443
-images per cell), descriptive, no test. $^{*}$: Holm-adjusted $p<0.05$, exact McNemar test on the
-same boxes, Holm over the 16 cells of one pair. Strict scores and the two Adversarial orders are in
-Appendix~\ref{app:rq1}; CIs are in the repository's results tables.}
+row as in Table~\ref{tab:data} (Adversarial pools AAAAB and BAAAA: 336 Seen, 668 Unseen).
+(b)~``all'': every image; ``uncut'': images where no call of either model was cut (172 to 1,443
+images per cell), descriptive, no test. $^{*}$: $p<0.05$, exact McNemar test on the same boxes,
+Holm-adjusted over the 16 cells of one pair. Strict scores and the two Adversarial orders are in
+Appendix~\ref{app:rq1}, CIs in the repository's results tables.}
 \label{tab:rq1}
 \end{table*}
 
 \paragraph{Qwen-Thinking is less accurate than Qwen-Instruct in every subset, probe and split.} All
-16 differences are negative and significant (Table~\ref{tab:rq1}b). The gap is largest under Default
-on Heterogeneous ($-17.9$ points Seen, $-16.7$ Unseen). In-the-Wild follows
-($-12.8$ and $-16.0$). The gap is smallest on Homogeneous: $-3.5$ and $-5.8$ under Default,
+16 differences are significant (Table~\ref{tab:rq1}b). The gap is largest under Default
+on Heterogeneous ($-17.9$ points Seen, $-16.7$ Unseen), followed by In-the-Wild
+($-12.8$ and $-16.0$). Homogeneous has the smallest gaps: $-3.5$ and $-5.8$ under Default,
 $-2.4$ and $-3.1$ under Single-object.
 
 \paragraph{MiMo-RL is within 2 points of MiMo-SFT under Default and a few points better under
@@ -83,47 +83,47 @@ Default minus Single-object is negative and significant for MiMo-RL and Qwen-Thi
 In-the-Wild, Heterogeneous and Adversarial in both splits ($-2.9$ to $-13.7$ points). MiMo-SFT loses
 on the same cells ($-3.0$ to $-9.8$), except Adversarial Unseen ($-0.2$, Holm $p=1$). On
 Homogeneous no reasoning model loses significantly, and MiMo-SFT gains 5.1 points on Unseen.
-Qwen-Instruct loses nowhere. Outside Homogeneous its differences range from $-1.3$ to $+1.8$
+Qwen-Instruct loses nowhere: outside Homogeneous its differences range from $-1.3$ to $+1.8$
 (Holm $p>0.08$), and on Homogeneous it gains 2.6 (Seen) and 1.6 (Unseen) points.
 
 \paragraph{For MiMo-RL and Qwen-Thinking, most of the Default deficit comes from cut calls.} Under
-Default, MiMo-RL is cut in 291 of 2,587 Seen calls and 347 of 2,576 Unseen calls. Qwen-Thinking is
-cut in 313 and 359, MiMo-SFT in 146 and 160, and Qwen-Instruct in 0 and 4. Single-object cuts fewer
-than 1.5\% of calls for every model. On uncut images, Default minus Single-object ranges from
-$-3.5$ to $+2.2$ points for MiMo-RL and from $-1.4$ to $+2.8$ for Qwen-Thinking. MiMo-SFT keeps
-a loss of 2.8 to 4.5 points on In-the-Wild and Heterogeneous (200 to 1,402 uncut images). Qwen-Thinking
-stays below Qwen-Instruct in all 16 cells on uncut images as well (Table~\ref{tab:rq1}b).
+Default, MiMo-RL has 291 of 2,587 Seen calls cut and 347 of 2,576 Unseen; Qwen-Thinking has
+313 and 359, MiMo-SFT 146 and 160, and Qwen-Instruct 0 and 4. Under Single-object, every model has
+fewer than 1.5\% of calls cut. On uncut images, Default minus Single-object ranges from
+$-3.5$ to $+2.2$ points for MiMo-RL and $-1.4$ to $+2.8$ for Qwen-Thinking. MiMo-SFT still
+loses 2.8 to 4.5 points on In-the-Wild and Heterogeneous (200 to 1,402 uncut images). Qwen-Thinking
+stays below Qwen-Instruct in all 16 cells on uncut images (Table~\ref{tab:rq1}b).
 
 \paragraph{The parser decides the sign of MiMo-RL's results.} The strict parser fails to read 20.6
-to 43.4\% of MiMo-RL's Single-object boxes, against 0.2 to 2.1\% for the tolerant parser, mostly
-because the answer is written as \texttt{\textbackslash boxed\{class\}}. With strict scores, MiMo-RL is
-lower than MiMo-SFT in all 16 cells of the pair ($-0.1$ to $-17.4$ points; 15 significant). For the
+to 43.4\% of MiMo-RL's Single-object boxes, mostly because the answer is written as
+\texttt{\textbackslash boxed\{class\}}; the tolerant parser fails on 0.2 to 2.1\%. With strict scores, MiMo-RL is
+lower than MiMo-SFT in all 16 cells ($-0.1$ to $-17.4$ points; 15 significant). For the
 other three models the two parsers differ by at most 0.8 points in any cell of Table~\ref{tab:rq1}a.
 The hand checks (Section~\ref{sec:setup}) found no output where a tolerant label disagrees with the
-answer, so we take the tolerant parser as primary (details in Appendix~\ref{app:rq1}).
+answer, so we take the tolerant parser as primary (Appendix~\ref{app:rq1}).
 
-\paragraph{B is hard even when asked alone.} On Adversarial items, B is below the A objects of the same
-images even when it is asked alone. On Unseen, B asked alone scores 50.3 to 59.6\% across models and
-orders, and the A objects 65.0 to 79.6\% (B: Table~\ref{tab:bpos}; A: Figure~\ref{fig:position}).
+\paragraph{B is hard even when asked alone.} On Adversarial items, B asked alone is below the A objects
+of the same images. On Unseen, it scores 50.3 to 59.6\% across models and orders, against 65.0 to
+79.6\% for the A objects (B: Table~\ref{tab:bpos}; A: Figure~\ref{fig:position}).
 Default lowers B further, to 40.7 to 49.7\% when B is last (AAAAB) and 41.6 to 56.0\% when it is first
 (BAAAA). These B numbers are descriptive; Section~\ref{sec:forcing} tests how the labels before B change
 it. On the other subsets the five box positions lie within 6.2 (In-the-Wild, Homogeneous) and 10.9
 points (Heterogeneous) of each other.
 
 \paragraph{Comparison with published results.} Only one setting we run has a published score for
-a reasoning model: Single-object probing on Heterogeneous Unseen items, where
-\citet{liu2025imagination} report 60.2\% for o1 and ROPE's leaderboard~\citep{chen2024rope} gives
-GPT-4o 53.7\% and every other entry 52.3\% or less. On this setting (246 images; 95\% CIs about 5 points
+a reasoning model: Single-object probing on Heterogeneous Unseen items. There,
+\citet{liu2025imagination} report 60.2\% for o1, and ROPE's leaderboard~\citep{chen2024rope} gives
+GPT-4o 53.7\% and every other entry 52.3\% or less. In this setting (246 images; 95\% CIs about 5 points
 wide) we measure 49.6\% for MiMo-SFT, 53.0\% for MiMo-RL, 61.0\% for Qwen-Instruct and 53.7\% for
 Qwen-Thinking. The published gap between o1 and GPT-4o ($+6.5$ points) has the sign of the MiMo pair
-under the tolerant parser ($+3.4$) and not of the Qwen pair ($-7.3$). The two API models differ in
+under the tolerant parser ($+3.4$), not of the Qwen pair ($-7.3$). The two API models differ in
 unpublished training, and neither source states its prompt or scorer, so these comparisons are
 approximate (Appendix~\ref{app:rq1}).
 
 \paragraph{Accuracy gives no sign of amplification.} Amplification predicts that MiMo-RL and
 Qwen-Thinking fall further behind their partners under Default than under Single-object. At first
 sight they do. On all images, MiMo-RL is $-1.9$ to $+1.7$ points from MiMo-SFT under Default against
-$+1.5$ to $+3.8$ under Single-object, and Qwen-Thinking is $-3.5$ to $-17.9$ points from
+$+1.5$ to $+3.8$ under Single-object; Qwen-Thinking is $-3.5$ to $-17.9$ points from
 Qwen-Instruct against $-2.4$ to $-7.3$. Most of this extra Default loss, however, comes from cut
 calls. On uncut images, which we report without tests, MiMo-RL is ahead of MiMo-SFT in seven of eight
 Default cells ($+2.0$ to $+6.0$). Qwen-Thinking's Default gap there ($-1.5$ to $-7.1$) is within 1.6

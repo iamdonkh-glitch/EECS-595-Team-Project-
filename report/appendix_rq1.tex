@@ -13,16 +13,17 @@
 
 Figure~\ref{fig:position} gives accuracy by box position for every subset. Table~\ref{tab:rq1strict}
 repeats Table~\ref{tab:rq1}a with the strict parser, Table~\ref{tab:rq1adv} splits Adversarial
-into its two orders, and Table~\ref{tab:bpos} gives the accuracy on B by probe and order. The 95\% CIs of every cell are in the results tables of the repository.
-Table~\ref{tab:runs} lists the run settings that differ between the four models.
+into its two orders, and Table~\ref{tab:bpos} reports accuracy on B by probe and order.
+Table~\ref{tab:runs} lists the run settings that differ between the four models. The 95\% CIs of
+every cell are in the repository's results tables.
 
 \paragraph{Parsers.} Under Default the strict parser fails on 4.4 to 34.9\% of MiMo-RL's boxes. With
-strict scores, Default also beats Single-object for MiMo-RL on Homogeneous ($+11.4$ and $+13.6$). In 33
-of the 50 MiMo-RL Single-object images checked by hand, strict fails only because the answer is written
-as \texttt{\textbackslash boxed\{class\}}.
+strict scores, Default beats Single-object for MiMo-RL on Homogeneous ($+11.4$ and $+13.6$). In 33
+of the 50 MiMo-RL Single-object images checked by hand, the strict parser fails only because the answer
+is written as \texttt{\textbackslash boxed\{class\}}.
 
 \paragraph{Unseen accuracy is lower than Seen for every model, subset and probe.} The gap is 4.3 to
-11.4 points across the 32 cells. All but one are significant (Holm $p\le0.03$). The exception is
+11.4 points across the 32 cells. All but one are significant (Holm $p\le0.03$); the exception is
 MiMo-SFT on Homogeneous under Default ($-4.3$ points, Holm $p=0.0535$).
 
 \paragraph{B by order.} Only Qwen-Instruct keeps B near its Single-object level when B comes first
