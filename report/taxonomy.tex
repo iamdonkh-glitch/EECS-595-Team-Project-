@@ -1,8 +1,125 @@
-% Error analysis: error taxonomy and object covariates, Yuzhang Mei. STUB, 2026-11-28: placeholder from the report skeleton; replace with the section text.
-% Needs xcolor (for \tbd) and the proposal's references.bib.
+% Error analysis (RQ3): error taxonomy and object covariates, Yuzhang Mei. DRAFT, 2026-11-30.
+% Every number comes from results/rq3/ on branch rq3/error-taxonomy: rq3_tables.md and rq3_table3.csv
+% (analysis/rq3_table3.py), rq3_paired.md (analysis/rq3_paired.py), rq3_figure3.md, rq3_regression.csv and
+% the two figures (analysis/rq3_figure3.py), and hand_check_summary.md (analysis/rq3_hand_check.py).
+% Inputs: the RQ1 files of the four models, as listed in report/rq1.tex. Numbers are Unseen unless stated;
+% Seen is in results/rq3/README.md. Terms: "B=A" is the measured label; "self-induced inertia" is its
+% increase from Single to Default on the same B boxes.
+% ADE20K frequencies come from the full ADE20K index (added by Xiangchen Song on branch rq3/ade-full-index,
+% 2026-12-04; results/rq3/README.md, "Class frequency"). The first version used the 150-class table.
+% Needs booktabs, graphicx, xcolor (for \tbd) and the proposal's references.bib.
 \providecommand{\tbd}{\textcolor{red}{TBD}}
 
 \section{Error analysis: error taxonomy and object covariates}
 \label{sec:taxonomy}
 
-\tbd
+RQ3 asks which errors reasoning changes. We give every scored object of the RQ1 runs one category,
+checked in this order: \emph{truncated} (its call reached the token limit, which the shared protocol
+scores as wrong even if the cut answer parses), \emph{unparsed}, \emph{correct}, \emph{B=A} (the odd box
+B of an Adversarial item labelled with the class of the other four, in both orders), \emph{borrowed}
+(the class of another of the five boxes), \emph{off-list} (not a candidate class), \emph{in-image} (a
+candidate class that ROPE annotates elsewhere in the same image but on none of the five boxes) and
+\emph{invented} (a candidate class not annotated in the image). The share of correct objects therefore
+equals the accuracy in Table~\ref{tab:rq1}. The harness's own error types are coarser: they count
+inertia only on AAAAB and merge in-image with invented; our categories map back to them for all
+197,502 objects outside cut calls. Comparisons are paired on the same objects (exact McNemar test,
+bootstrap CI over images, Holm within each family). Table~\ref{tab:taxonomy} gives the composition of
+the errors.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ll r rrrrrr}
+\toprule
+Model & Probe & Wrong & Trunc. & B=A & Borr. & In-im. & Inv. & Oth. \\
+\midrule
+MiMo-SFT      & Default & 38.8 & 16.0 & 4.6 & 30.1 & 29.7 & 19.3 & 0.3 \\
+              & Single  & 35.5 &  2.9 & 2.7 & 30.3 & 37.5 & 25.7 & 0.9 \\
+MiMo-RL       & Default & 39.7 & 33.9 & 4.0 & 22.9 & 23.7 & 15.1 & 0.5 \\
+              & Single  & 32.6 &  3.8 & 3.4 & 32.2 & 36.4 & 24.2 & 0.1 \\
+Qwen-Instruct & Default & 27.6 &  0.6 & 5.7 & 37.3 & 37.9 & 16.1 & 2.3 \\
+              & Single  & 27.4 &  0.0 & 4.0 & 36.2 & 40.9 & 17.9 & 0.9 \\
+Qwen-Thinking & Default & 39.8 & 35.0 & 4.3 & 23.9 & 24.9 & 11.8 & 0.1 \\
+              & Single  & 32.1 &  4.2 & 4.4 & 35.2 & 39.2 & 17.0 & 0.1 \\
+\bottomrule
+\end{tabular}}
+\caption{Error taxonomy on Unseen items (12,880 objects per row, all five subsets, tolerant parser).
+Wrong: \% of all objects. Other columns: \% of the wrong objects (rows sum to 100); Oth.: unparsed and
+off-list. B=A exists only on Adversarial items (3,340 of the 12,880 objects).}
+\label{tab:taxonomy}
+\end{table}
+
+\paragraph{Reasoning trades wrong labels for truncation.} Under Default, calls cut at the token limit
+account for about a third of the errors of MiMo-RL and Qwen-Thinking (31.6 to 36.2\% on both splits),
+against 16.0\% for MiMo-SFT and at most 0.6\% for Qwen-Instruct. Paired on the same objects, RL raises
+the share of truncated objects by 5.6 (Seen) and 7.3 (Unseen) points and lowers every error that carries
+a label: borrowed by 2.3 and 2.6, in-image by 2.0 and 2.1, and invented by 0.9 and 1.5 points (Holm
+$p\le0.002$). On objects that neither call cut these drops are about half as large, so part of them is
+labels replaced by truncation. Under Single, where truncation does not differ, RL still makes 1.5 points
+fewer in-image errors on both splits. Qwen-Thinking does not reduce wrong labels. Under Default it adds
+12.1 and 13.8 points of truncation and stays within one point of Qwen-Instruct on borrowed, in-image and
+invented labels (only borrowed on Unseen differs, $-0.8$, Holm $p=0.016$); under Single it makes more
+borrowed ($+1.2$, $+1.4$) and in-image errors ($+1.5$, $+1.4$; Holm $p<10^{-5}$).
+
+\paragraph{Most wrong labels name something in the image.} Of the wrong labels that name a candidate
+class none of the five boxes has, 54 to 65\% name a class that ROPE annotates elsewhere in the same image.
+In-image errors outnumber invented ones in every Unseen row of Table~\ref{tab:taxonomy} and in six of
+the eight Seen rows. Counting B=A and borrowed labels too, 73 to 83\% of the wrong candidate labels on
+Unseen (67 to 77\% on Seen) name a class that is present in the image.
+
+\paragraph{B=A comes partly from the image itself.} B is labelled A under Single too, where no earlier
+answer exists: 15.9 to 26.6\% of B boxes on Unseen AAAAB and 21.0 to 27.8\% on BAAAA. We therefore read
+self-induced inertia as the increase of B=A from Single to Default on the same B boxes. It is significant
+in both orders and both splits for MiMo-SFT ($+9.5$ to $+18.3$ points), including BAAAA, where B is the
+first label of the answer; for MiMo-RL in AAAAB on both splits and in BAAAA on Unseen; and for
+Qwen-Instruct only in AAAAB ($+11.9$, $+15.9$). The increases for Qwen-Thinking ($+2.4$ to $+7.7$) do
+not survive Holm. Between the two versions of one base model, no B=A difference survives Holm for MiMo;
+Qwen-Thinking labels B as A more often than Qwen-Instruct on Unseen BAAAA under Default ($+8.1$, Holm
+$p=0.009$) and on Unseen AAAAB under Single ($+6.6$, Holm $p=0.025$).
+
+\paragraph{Object covariates.} Logistic regressions relate correctness to the size of the box, the rank
+of its area among the five boxes, its distance from the image centre and the training frequency of its
+class (Figure~\ref{fig:taxonomy}a). They are fitted by GEE with the picture as the group (exchangeable
+working correlation, cluster-robust SEs), one per model and probe, adjusted for subset, split and source.
+Smaller boxes are harder: each step down in area rank lowers the odds of a correct answer (OR 0.92 to
+0.95 in all eight fits), and size adds little once rank is in the model. Boxes far from the centre are
+slightly harder (OR 0.94 to 0.97 per SD in six of eight fits). Class frequency, counted as the training images that contain the class in COCO
+2017~\citep{lin2014coco} or in the full ADE20K index~\citep{zhou2019ade20k} (z-scored within each
+dataset), helps: more frequent classes are easier in all eight fits (OR 1.09 to 1.36 per SD), on
+ADE20K objects alone in all eight and on COCO objects in seven. Much of the COCO effect is
+\emph{person}, a third of the COCO objects and the whole top COCO quintile; without it the effect is
+weak (OR 0.92 to 1.00, below 1 and significant in three fits). With about 50 classes per dataset,
+frequency is close to class identity. Under Default the strongest predictor is whether the model names the
+object correctly when it is asked alone (OR 9.7 to 78.4). Refitting every model with the strict parser
+changes no direction; 9 of the 232 covariate coefficients cross $p=0.05$, eight of them for MiMo-RL and
+seven the size term.
+
+\paragraph{What predicts B=A.} On uncut B boxes (Figure~\ref{fig:taxonomy}b), the similarity of the
+A and B class names (cosine of sentence embeddings, the table used for C near / far in
+Section~\ref{sec:forcing}) predicts nothing (OR 0.88 to 1.17, every CI includes 1). The distance from B
+to the nearest A box predicts the most: B boxes that touch or overlap an A box are labelled A far more
+often (OR 0.50 to 0.72 per SD in all eight fits). Under Default, B=A falls mostly on B boxes that the
+model also misses alone (46.2 to 57.1\% of them, against 10.8 to 20.3\% of the B boxes it names
+correctly alone). Self-induced inertia thus mostly hits objects that are already hard, but between one
+in five and one in ten B boxes that a model names correctly alone still become A when all five boxes are
+asked together.
+
+\paragraph{How many errors are errors?} We read 100 distinct wrongly labelled objects, drawn in
+proportion to the label-bearing categories (36 borrowed, 36 in-image, 25 invented, 3 B=A) over all four
+models. For 44 of them (95\% CI 35--54) the gold label is wrong (5) or ambiguous (39), and for 39 the
+model's label is also an acceptable name for the boxed object. Most ambiguous items are naming conflicts
+rather than perception failures: the model names the whole for a part (\emph{cabinet} for a cabinet
+door), a container (\emph{shelf} for a book) or a near-synonym (22 items), or the box holds two candidate
+objects (7). The rate is similar across categories (39 to 48\%). Error rates on ROPE are therefore upper
+bounds on recognition errors.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rq3_fig3_covariates.png}\\[1pt]
+{\small (a) Per-object accuracy (\%) by box size, area rank, distance from the image centre and class frequency (log10 training images, z-scored within COCO or ADE20K; \emph{person} left out).}\\[4pt]
+\includegraphics[width=\textwidth]{figures/rq3_fig3_b_eq_a.png}\\[1pt]
+{\small (b) B labelled A (\% of uncut B boxes) by A--B class-name similarity, gap from B to the nearest A box (over the image diagonal), whether B is named correctly alone (Default only) and B size.}
+\caption{Error analysis. Tolerant parser; quintile bins with the bin median on the x-axis; Seen and Unseen pooled; solid lines Default, dashed Single.}
+\label{fig:taxonomy}
+\end{figure*}
