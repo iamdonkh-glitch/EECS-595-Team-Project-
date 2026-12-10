@@ -52,3 +52,22 @@ def test_budget_not_needed():
     m, p = _fake("dog", 3)
     r = run_calls(m, [p], [None], max_tokens=1000, budget=100)[0]
     assert not r["forced_close"] and r["stripped_answer"] == "dog"
+
+
+def test_budget_zero_closes_at_once():
+    # Budget 0 used to be falsy and ran with no budget at all.
+    m, p = _fake("obj1: dog", 50)
+    r = run_calls(m, [p], [None], max_tokens=1000, budget=0)[0]
+    assert r["forced_close"] and r["think_closed"]
+    assert r["thinking_tokens"] == 0 and r["trace_text"] == ""
+    assert r["raw_output"].startswith("<think>" + EARLY_STOP)  # opened, then closed at once
+    assert r["stripped_answer"] == "obj1: dog"
+
+
+def test_budget_zero_prefilled_template():
+    # Qwen3-VL-Thinking: the template already ends with <think>, so it is not opened twice.
+    m = FakeModel(think_tokens=50)
+    p = m.render("q") + "<think>\n"
+    m.answer_for[(m.render("q"), None)] = "dog"
+    r = run_calls(m, [p], [None], max_tokens=1000, budget=0)[0]
+    assert r["raw_output"].startswith(EARLY_STOP) and r["stripped_answer"] == "dog"

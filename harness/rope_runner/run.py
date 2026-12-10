@@ -28,7 +28,7 @@ def variant(args):
         v.append(f"tf={args.tf_mode}")
     if args.no_think:
         v.append("no_think")
-    if args.budget:
+    if args.budget is not None:
         v.append(f"budget={args.budget}")
     if args.n_given is not None:
         v.append(f"given={args.n_given}")
@@ -36,6 +36,10 @@ def variant(args):
         v.append(f"place={args.prefix_place}")
     if getattr(args, "cf_class", "random") != "random":
         v.append(f"cf={args.cf_class}")
+    if args.max_tokens is not None:
+        v.append(f"max_tokens={args.max_tokens}")
+    if args.temperature is not None:
+        v.append(f"temperature={args.temperature}")
     if args.prefix_caching != "auto":
         v.append(f"pc={args.prefix_caching}")
     return ",".join(v)
@@ -43,6 +47,23 @@ def variant(args):
 
 def row_key(model, probe, var, split, subset, entry_idx, image_id):
     return f"{model}|{probe}|{var}|{split}|{subset}|{entry_idx}|{image_id}"
+
+
+def load_items(path):
+    """NEW. --items-from: a file of row keys (one per line, or JSONL rows with a "key") from any
+    run. Returns the set of (split, subset, entry_idx, image_id) they name, so a run can redo
+    exactly those items under other settings (e.g. the calls cut at max_tokens, with a larger
+    --max-tokens)."""
+    items = set()
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            key = json.loads(line)["key"] if line.startswith("{") else line
+            split, subset, idx, image_id = key.split("|")[-4:]
+            items.add((split, subset, int(idx), image_id))
+    return items
 
 
 def repair_tail(path):
@@ -107,7 +128,7 @@ def make_model(args, models_cfg):
         return FakeModel(name=args.model, prefix_caching=pc)
     from .models import VLLMModel
     return VLLMModel(args.model, models_cfg["models"][args.model], models_cfg["defaults"],
-                     greedy=args.greedy, seed=args.seed, prefix_caching=pc)
+                     greedy=args.greedy, seed=args.seed, prefix_caching=pc, temperature=args.temperature)
 
 
 def fake_answer(probe, entry, call):
@@ -129,7 +150,14 @@ def main(argv=None):
     ap.add_argument("--subset", nargs="+", default=None, help=f"subset(s) from {SUBSETS}; default from probes.yaml")
     ap.add_argument("--limit", type=int, default=None, help="first N images per subset")
     ap.add_argument("--greedy", action="store_true")
-    ap.add_argument("--budget", type=int, default=None, help="thinking budget N (truncate-and-close)")
+    ap.add_argument("--budget", type=int, default=None,
+                    help="thinking budget N (truncate-and-close); 0 = close thinking at once (thinking models)")
+    ap.add_argument("--max-tokens", type=int, default=None,
+                    help="override the model's max_tokens from models.yaml (recorded in the variant)")
+    ap.add_argument("--temperature", type=float, default=None,
+                    help="sampling temperature (not with --greedy); the card's other sampling settings are kept")
+    ap.add_argument("--items-from", default=None,
+                    help="only the items named by the row keys in this file (see load_items)")
     ap.add_argument("--tf-mode", choices=TF_MODES, default=None)
     ap.add_argument("--no-think", action="store_true", help="append /no_think (MiMo 2508)")
     ap.add_argument("--n-given", type=int, choices=range(5), default=None,
@@ -153,6 +181,8 @@ def main(argv=None):
                     help="vLLM prefix caching; auto = vLLM default (on in 0.11 V1)")
     args = ap.parse_args(argv)
 
+    if args.greedy and args.temperature is not None:
+        sys.exit("--temperature applies to sampling; drop --greedy")
     models_cfg = yaml.safe_load(open(args.models_config))
     probes_cfg = yaml.safe_load(open(args.probes_config))["probes"][args.probe]
     if args.tf_mode is None:
@@ -170,8 +200,9 @@ def main(argv=None):
     if not args.dry_run and args.model not in models_cfg["models"]:
         sys.exit(f"unknown model {args.model}")
     mcfg = models_cfg["models"].get(args.model, {})
-    max_tokens = mcfg.get("max_tokens", 8192)
+    max_tokens = args.max_tokens if args.max_tokens is not None else mcfg.get("max_tokens", 8192)
     answer_max = models_cfg.get("defaults", {}).get("answer_max_tokens", 128)
+    only = load_items(args.items_from) if args.items_from else None
 
     if os.path.dirname(args.out):
         os.makedirs(os.path.dirname(args.out), exist_ok=True)
@@ -183,6 +214,8 @@ def main(argv=None):
     todo = []
     for subset in subsets:
         for idx, image_id, entry in iter_items(args.data_dir, args.split, subset, args.limit):
+            if only is not None and (args.split, subset, idx, image_id) not in only:
+                continue
             key = row_key(args.model, args.probe, var, args.split, subset, idx, image_id)
             if key not in seen:
                 todo.append((subset, idx, image_id, entry, key))
