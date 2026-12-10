@@ -4,6 +4,8 @@
 % UPDATED 2026-11-30 (Yuzhang Mei): added the paragraph "Error analysis" for Section~\ref{sec:taxonomy}, with three
 % new references (rohrbach2018chair, zhou2024lure, northcutt2021labelerrors) in references.bib; check their entries.
 % Needs the proposal's references.bib.
+% 2026-12-10: Tian et al. (2026) sentence narrowed to the paper's two-sided finding (OpenReview proposal
+%  review by Reviewer zCZD).
 \providecommand{\tbd}{\textcolor{red}{TBD}}
 
 \section{Related Work}
@@ -11,7 +13,7 @@
 
 \paragraph{Object hallucination.} POPE~\citep{li2023pope} probes whether single objects exist. ROPE~\citep{chen2024rope} queries five objects with controlled class composition and finds the textual shortcut above in 2024 non-reasoning VLMs. DO-Bench~\citep{wang2026dobench} separates perception errors from text-prior errors, and MIOH~\citep{min2026mioh} studies objects across several images. We study several objects within one image, in reasoning models.
 
-\paragraph{Hallucination in reasoning VLMs.} RH-Bench~\citep{liu2025morethinking} finds that longer reasoning lowers visual attention and amplifies hallucination, and \citet{tian2026vapo} report that RL reasoning harms basic perception. MM-THEBench~\citep{huang2026mmthebench} locates hallucinations inside reasoning traces. These studies measure aggregate effects; we isolate one mechanism with controlled compositions and per-error-type metrics.
+\paragraph{Hallucination in reasoning VLMs.} RH-Bench~\citep{liu2025morethinking} finds that longer reasoning lowers visual attention and amplifies hallucination, and \citet{tian2026vapo} show that reasoning helps logical inference but can weaken perception, as attention to the image fades over long chains. MM-THEBench~\citep{huang2026mmthebench} locates hallucinations inside reasoning traces. These studies measure aggregate effects; we isolate one mechanism with controlled compositions and per-error-type metrics.
 
 \paragraph{Inertia and error propagation.} \citet{sanchezvillegas2026reasoning} show that reasoning VLMs follow misleading text cues placed beside the image. \citet{zhu2026textualinertia} inject errors into reasoning chains and find that models self-correct in under 10\% of cases, and MM-Snowball~\citep{jiang2026mmsnowball} shows early errors compounding across dialogue turns. All three study planted or erroneous context. In ROPE's Adversarial items, the pull comes from the model's own \emph{correct} answers, so methods that detect and repair earlier errors do not apply.
 

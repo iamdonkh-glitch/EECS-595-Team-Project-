@@ -17,12 +17,15 @@
 % 2026-12-07 language pass: opening no longer repeats RQ1 and its predictions (kept in the last
 % paragraph); image counts that repeat Table 2 dropped; duplicate uncut numbers kept only in the last
 % paragraph; B-by-order numbers moved to Table bpos in the appendix; range style unified. No number changed.
+% 2026-12-10: opening states that accuracy mixes hallucination with other errors and points to the
+%  B=A and error-type sections (OpenReview presentation review by Reviewer zCZD).
 
 \section{RQ1: reasoning and accuracy by class composition}
 \label{sec:rq1}
 
-Table~\ref{tab:rq1} gives per-object accuracy over all five boxes; B=A is analysed in
-Sections~\ref{sec:forcing}, \ref{sec:budget} and~\ref{sec:taxonomy}. The last paragraph reads the
+Table~\ref{tab:rq1} gives per-object accuracy over all five boxes. Accuracy counts every wrong label, so
+it mixes hallucination with other errors; B=A, the measure of inertia, and the error types are analysed
+in Sections~\ref{sec:forcing}, \ref{sec:budget} and~\ref{sec:taxonomy}. The last paragraph reads the
 results against the predictions of Section~\ref{sec:intro}.
 
 \begin{table*}[t]
