@@ -1,15 +1,17 @@
 % Conclusion (course item 6). Assigned to Xingjian Liu in the team plan of 2026-12-06; written
 % 2026-12-10 by Xiangchen Song in the final merge, from the findings of the other sections only
-% (no new number).
+% (no new number). 2026-12-10: CF result (Section 6) and the error-reading result (Section 8) added back.
 \section{Conclusion}
 \label{sec:conclusion}
 
-We asked whether reasoning amplifies or corrects self-induced inertia, the tendency of a VLM to label
-an odd object B with the class A of the four objects beside it. On ROPE, with two pairs of models that
-share a base, neither hypothesis holds on its own. Thinking lowers B=A within the first 512 tokens, and
-RL about halves the pull of each earlier label in the MiMo pair; yet Qwen-Thinking is less accurate than
-Qwen-Instruct everywhere, and under Default the largest error of MiMo-RL and Qwen-Thinking is a call
-that loops until the token limit. Correct labels before B pull it toward A in all four models, the
-answer follows the reasoning, and much of B=A is already present when B is asked alone. Reducing inertia
-therefore calls for checking each object against the image, by asking boxes separately or rewarding
-per-object correctness, rather than for checking the trace against the answer.
+We asked whether reasoning amplifies or corrects self-induced inertia, an odd object B labelled with the
+class A of its four neighbours. On ROPE, with two same-base model pairs, neither
+hypothesis holds alone. Thinking lowers B=A within the first 512 tokens, and RL about halves the pull of
+each earlier label in the MiMo pair; yet Qwen-Thinking is less accurate than Qwen-Instruct everywhere,
+and the largest Default error of MiMo-RL and Qwen-Thinking is a call that loops to the token limit.
+Correct labels before B pull it toward A in all four models, the answer follows the reasoning, and much
+of B=A is already present when B is asked alone. The reasoning models almost never copy a wrong class
+given for other boxes, yet still label B as A. Of 100 errors we read, 44 have a wrong or ambiguous gold
+label, so ROPE error rates are upper bounds. Reducing inertia therefore calls for checking each object
+against the image, by asking boxes separately or rewarding per-object correctness, rather than for
+checking the trace against the answer.
