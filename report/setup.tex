@@ -7,6 +7,7 @@
 % tolerant_score; analysis/rq1_table.py scores per box from the correct flags, not moh_total).
 % 2026-12-07 language pass: pair facts already in the introduction cut; scoring rules merged into one
 % sentence; "uncut" defined here; rows -> cells/images; Statistics sentence split. No setting changed.
+% 2026-12-10 final merge (page limit): Statistics paragraph shortened; same tests and numbers.
 % Needs the proposal's references.bib.
 
 \section{Setup}
@@ -39,10 +40,9 @@ comparison is repeated on \emph{uncut} images, those where no call in the compar
 cut. We checked by hand 200 parsed outputs of Qwen-Instruct and 100 of MiMo-RL, each covering one image
 under one probe.
 
-\paragraph{Statistics.} Comparisons between probes and within a pair are paired on the same images. The test
-is an exact two-sided McNemar test with the box as the unit: it counts the boxes correct under only
-one condition and treats the five boxes of an image as independent. We also give a 95\% percentile
-bootstrap CI over images (2,000 replicates). Holm's correction runs within each family and parser:
-Default against Single-object for all models (32 cells), and each pair (16 cells). Seen and Unseen
-use different images, so that comparison is unpaired, with a two-sided permutation test (10,000
-permutations) and Holm over the eight cells of a model. Results on uncut images carry no test.
+\paragraph{Statistics.} Comparisons between probes and within a pair are paired on the same images:
+an exact two-sided McNemar test with the box as the unit (the five boxes of an image treated as
+independent) and a 95\% percentile bootstrap CI over images (2,000 replicates). Holm's correction runs
+within each family and parser: Default against Single-object for all models (32 cells), and each pair
+(16 cells). Seen against Unseen is unpaired (two-sided permutation test, 10,000 permutations, Holm over
+the eight cells of a model). Results on uncut images carry no test.

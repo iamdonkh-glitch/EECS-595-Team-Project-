@@ -11,6 +11,8 @@
 % are sums of Table 1 cells, and the parser-audit counts, which come from the MiMo-RL and Qwen-Instruct
 % results READMEs. Inputs: results/<model>/rq1_<model>_*.jsonl on main (Qwen-Instruct),
 % rq2/forcing-results (MiMo-RL), rq1/mimo-sft-2508 (MiMo-SFT), rq1/qwen3vl-8b-thinking (Qwen-Thinking).
+% 2026-12-10 final merge (page limit): the Unseen-vs-Seen paragraph, the parser details, the B-by-order
+% sentence and half of the published-results comparison moved unchanged to appendix_rq1.tex. No number changed.
 % Needs booktabs and the proposal's references.bib.
 % 2026-12-07 language pass: opening no longer repeats RQ1 and its predictions (kept in the last
 % paragraph); image counts that repeat Table 2 dropped; duplicate uncut numbers kept only in the last
@@ -24,7 +26,7 @@ Sections~\ref{sec:forcing}, \ref{sec:budget} and~\ref{sec:taxonomy}. The last pa
 results against the predictions of Section~\ref{sec:intro}.
 
 \begin{table*}[t]
-\centering\small
+\centering\footnotesize
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{ll rr rr rr rr}
 \toprule
@@ -93,43 +95,30 @@ a loss of 2.8 to 4.5 points on In-the-Wild and Heterogeneous (200 to 1,402 uncut
 stays below Qwen-Instruct in all 16 cells on uncut images as well (Table~\ref{tab:rq1}b).
 
 \paragraph{The parser decides the sign of MiMo-RL's results.} The strict parser fails to read 20.6
-to 43.4\% of MiMo-RL's Single-object boxes, against 0.2 to 2.1\% for the tolerant parser. Under
-Default its failure rate is 4.4 to 34.9\%. With strict scores, MiMo-RL is lower than MiMo-SFT in
-all 16 cells of the pair ($-0.1$ to $-17.4$ points; 15 significant). Default then also beats
-Single-object for MiMo-RL on Homogeneous ($+11.4$ and $+13.6$). For the other three models the two
-parsers differ by at most 0.8 points in any cell of Table~\ref{tab:rq1}a. The hand checks
-(Section~\ref{sec:setup}) found no output where a tolerant label disagrees with the answer. In 33 of
-the 50 MiMo-RL Single-object images checked, strict fails only because the answer is written as
-\texttt{\textbackslash boxed\{class\}}. We therefore take the tolerant parser as primary.
+to 43.4\% of MiMo-RL's Single-object boxes, against 0.2 to 2.1\% for the tolerant parser, mostly
+because the answer is written as \texttt{\textbackslash boxed\{class\}}. With strict scores, MiMo-RL is
+lower than MiMo-SFT in all 16 cells of the pair ($-0.1$ to $-17.4$ points; 15 significant). For the
+other three models the two parsers differ by at most 0.8 points in any cell of Table~\ref{tab:rq1}a.
+The hand checks (Section~\ref{sec:setup}) found no output where a tolerant label disagrees with the
+answer, so we take the tolerant parser as primary (details in Appendix~\ref{app:rq1}).
 
-\paragraph{Unseen accuracy is lower than Seen for every model, subset and probe.} The gap is 4.3 to
-11.4 points across the 32 cells. All but one are significant (Holm $p\le0.03$). The exception is
-MiMo-SFT on Homogeneous under Default ($-4.3$ points, Holm $p=0.0535$).
-
-\paragraph{Box position matters most at B.} On In-the-Wild and Homogeneous, the five positions lie
-within 6.2 points of each other in every cell, and on Heterogeneous within 10.9
-(Figure~\ref{fig:position} in Appendix~\ref{app:rq1}). On Adversarial items, B is below the A objects
-of the same images even when it is asked alone. On Unseen, B asked alone scores 50.3 to 59.6\% across
-models and orders, and the A objects 65.0 to 79.6\% (B: Table~\ref{tab:bpos}; A: Figure~\ref{fig:position}). Default lowers B further,
-to 40.7 to 49.7\% when B is last (AAAAB) and 41.6 to 56.0\% when it is first (BAAAA). Only
-Qwen-Instruct keeps B near its Single-object level when B comes first (56.0\% against 57.2\%). These
-B numbers are descriptive, since we run no test on the B box by itself; Section~\ref{sec:forcing} tests how the
-labels before B change it.
+\paragraph{B is hard even when asked alone.} On Adversarial items, B is below the A objects of the same
+images even when it is asked alone. On Unseen, B asked alone scores 50.3 to 59.6\% across models and
+orders, and the A objects 65.0 to 79.6\% (B: Table~\ref{tab:bpos}; A: Figure~\ref{fig:position}).
+Default lowers B further, to 40.7 to 49.7\% when B is last (AAAAB) and 41.6 to 56.0\% when it is first
+(BAAAA). These B numbers are descriptive; Section~\ref{sec:forcing} tests how the labels before B change
+it. On the other subsets the five box positions lie within 6.2 (In-the-Wild, Homogeneous) and 10.9
+points (Heterogeneous) of each other.
 
 \paragraph{Comparison with published results.} Only one setting we run has a published score for
-a reasoning model: Single-object probing on Heterogeneous Unseen items. There
-\citet{liu2025imagination} report 60.2\% for o1, and on ROPE's leaderboard~\citep{chen2024rope}
-GPT-4o scores 53.7\% and every other entry 52.3\% or less. On the same setting (246 images; 95\% CIs
-about 5 points wide) we measure 49.6\% for MiMo-SFT, 53.0\% for MiMo-RL, 61.0\% for Qwen-Instruct and
-53.7\% for Qwen-Thinking. GPT-4o's score lies inside the CIs of MiMo-RL and Qwen-Thinking, o1's inside
-that of Qwen-Instruct, and MiMo-SFT is 4.1 points below GPT-4o. Strict scores, which use ROPE's
-matching rule, are within 0.1 points of these except for MiMo-RL (32.8\%). The published gap between
-o1 and GPT-4o ($+6.5$ points) has the sign of the MiMo pair under the tolerant parser ($+3.4$; $-16.7$
-under the strict one) and not of the Qwen pair ($-7.3$). It does not isolate reasoning: the two
-models differ in training that is not published, and their scores come from different runs. The
-leaderboard does not define its metric, and \citet{liu2025imagination} point to ROPE's setting
-without stating the prompt, decoding or scorer they used for o1, so these comparisons are
-approximate.
+a reasoning model: Single-object probing on Heterogeneous Unseen items, where
+\citet{liu2025imagination} report 60.2\% for o1 and ROPE's leaderboard~\citep{chen2024rope} gives
+GPT-4o 53.7\% and every other entry 52.3\% or less. On this setting (246 images; 95\% CIs about 5 points
+wide) we measure 49.6\% for MiMo-SFT, 53.0\% for MiMo-RL, 61.0\% for Qwen-Instruct and 53.7\% for
+Qwen-Thinking. The published gap between o1 and GPT-4o ($+6.5$ points) has the sign of the MiMo pair
+under the tolerant parser ($+3.4$) and not of the Qwen pair ($-7.3$). The two API models differ in
+unpublished training, and neither source states its prompt or scorer, so these comparisons are
+approximate (Appendix~\ref{app:rq1}).
 
 \paragraph{Accuracy gives no sign of amplification.} Amplification predicts that MiMo-RL and
 Qwen-Thinking fall further behind their partners under Default than under Single-object. At first

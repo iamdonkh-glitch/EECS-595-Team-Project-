@@ -7,6 +7,8 @@
 % increase from Single to Default on the same B boxes.
 % ADE20K frequencies come from the full ADE20K index (added by Xiangchen Song on branch rq3/ade-full-index,
 % 2026-12-04; results/rq3/README.md, "Class frequency"). The first version used the 150-class table.
+% 2026-12-10 (Xiangchen Song, final merge): for the page limit, the covariates paragraph and Figure 3
+% moved unchanged to appendix_more.tex (app:taxonomy); a two-sentence summary stays here. No number changed.
 % Needs booktabs, graphicx, xcolor (for \tbd) and the proposal's references.bib.
 \providecommand{\tbd}{\textcolor{red}{TBD}}
 
@@ -20,9 +22,7 @@ B of an Adversarial item labelled with the class of the other four, in both orde
 (the class of another of the five boxes), \emph{off-list} (not a candidate class), \emph{in-image} (a
 candidate class that ROPE annotates elsewhere in the same image but on none of the five boxes) and
 \emph{invented} (a candidate class not annotated in the image). The share of correct objects therefore
-equals the accuracy in Table~\ref{tab:rq1}. The harness's own error types are coarser: they count
-inertia only on AAAAB and merge in-image with invented; our categories map back to them for all
-197,502 objects outside cut calls. Comparisons are paired on the same objects (exact McNemar test,
+equals the accuracy in Table~\ref{tab:rq1}. Comparisons are paired on the same objects (exact McNemar test,
 bootstrap CI over images, Holm within each family). Table~\ref{tab:taxonomy} gives the composition of
 the errors.
 
@@ -78,24 +78,12 @@ not survive Holm. Between the two versions of one base model, no B=A difference 
 Qwen-Thinking labels B as A more often than Qwen-Instruct on Unseen BAAAA under Default ($+8.1$, Holm
 $p=0.009$) and on Unseen AAAAB under Single ($+6.6$, Holm $p=0.025$).
 
-\paragraph{Object covariates.} Logistic regressions relate correctness to the size of the box, the rank
-of its area among the five boxes, its distance from the image centre and the training frequency of its
-class (Figure~\ref{fig:taxonomy}a). They are fitted by GEE with the picture as the group (exchangeable
-working correlation, cluster-robust SEs), one per model and probe, adjusted for subset, split and source.
-Smaller boxes are harder: each step down in area rank lowers the odds of a correct answer (OR 0.92 to
-0.95 in all eight fits), and size adds little once rank is in the model. Boxes far from the centre are
-slightly harder (OR 0.94 to 0.97 per SD in six of eight fits). Class frequency, counted as the training images that contain the class in COCO
-2017~\citep{lin2014coco} or in the full ADE20K index~\citep{zhou2019ade20k} (z-scored within each
-dataset), helps: more frequent classes are easier in all eight fits (OR 1.09 to 1.36 per SD), on
-ADE20K objects alone in all eight and on COCO objects in seven. Much of the COCO effect is
-\emph{person}, a third of the COCO objects and the whole top COCO quintile; without it the effect is
-weak (OR 0.92 to 1.00, below 1 and significant in three fits). With about 50 classes per dataset,
-frequency is close to class identity. Under Default the strongest predictor is whether the model names the
-object correctly when it is asked alone (OR 9.7 to 78.4). Refitting every model with the strict parser
-changes no direction; 9 of the 232 covariate coefficients cross $p=0.05$, eight of them for MiMo-RL and
-seven the size term.
+\paragraph{Object covariates.} Logistic regressions fitted by GEE (Appendix~\ref{app:taxonomy}) find
+smaller boxes, boxes far from the image centre and rarer classes harder in nearly all eight model and
+probe fits. Under Default the strongest predictor is whether the model names the object correctly when
+it is asked alone (OR 9.7 to 78.4).
 
-\paragraph{What predicts B=A.} On uncut B boxes (Figure~\ref{fig:taxonomy}b), the similarity of the
+\paragraph{What predicts B=A.} On uncut B boxes (Figure~\ref{fig:taxonomy}b in Appendix~\ref{app:taxonomy}), the similarity of the
 A and B class names (cosine of sentence embeddings, the table used for C near / far in
 Section~\ref{sec:forcing}) predicts nothing (OR 0.88 to 1.17, every CI includes 1). The distance from B
 to the nearest A box predicts the most: B boxes that touch or overlap an A box are labelled A far more
@@ -106,20 +94,8 @@ in five and one in ten B boxes that a model names correctly alone still become A
 asked together.
 
 \paragraph{How many errors are errors?} We read 100 distinct wrongly labelled objects, drawn in
-proportion to the label-bearing categories (36 borrowed, 36 in-image, 25 invented, 3 B=A) over all four
-models. For 44 of them (95\% CI 35--54) the gold label is wrong (5) or ambiguous (39), and for 39 the
-model's label is also an acceptable name for the boxed object. Most ambiguous items are naming conflicts
-rather than perception failures: the model names the whole for a part (\emph{cabinet} for a cabinet
-door), a container (\emph{shelf} for a book) or a near-synonym (22 items), or the box holds two candidate
-objects (7). The rate is similar across categories (39 to 48\%). Error rates on ROPE are therefore upper
-bounds on recognition errors.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/rq3_fig3_covariates.png}\\[1pt]
-{\small (a) Per-object accuracy (\%) by box size, area rank, distance from the image centre and class frequency (log10 training images, z-scored within COCO or ADE20K; \emph{person} left out).}\\[4pt]
-\includegraphics[width=\textwidth]{figures/rq3_fig3_b_eq_a.png}\\[1pt]
-{\small (b) B labelled A (\% of uncut B boxes) by A--B class-name similarity, gap from B to the nearest A box (over the image diagonal), whether B is named correctly alone (Default only) and B size.}
-\caption{Error analysis. Tolerant parser; quintile bins with the bin median on the x-axis; Seen and Unseen pooled; solid lines Default, dashed Single.}
-\label{fig:taxonomy}
-\end{figure*}
+proportion to the label-bearing categories over all four models. For 44 of them (95\% CI 35--54) the
+gold label is wrong (5) or ambiguous (39), mostly through naming conflicts rather than perception
+failures: the model names the whole for a part (\emph{cabinet} for a cabinet door), a container or a
+near-synonym (Appendix~\ref{app:taxonomy}). Error rates on ROPE are therefore upper bounds on
+recognition errors.

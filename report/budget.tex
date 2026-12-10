@@ -1,11 +1,16 @@
-% Thinking budget and think-answer consistency (RQ2), Zhongqi Huang. DRAFT, 2026-12-02. Everything is
-% filled in except one item marked \missing: the hand check of the trace-reading rule (planned: 150
-% traces, results/rq2-budget/hand_check_sample.csv; not done). Numbers come from results/rq2-budget/ via
-% analysis/budget_curve.py (Figure 2), analysis/think_answer.py (Table 2), analysis/trace_shape.py,
-% analysis/cut_calls.py and analysis/inertia_stability.py.
+% Thinking budget and think-answer consistency (RQ2), Zhongqi Huang. DRAFT, 2026-12-02. Numbers come
+% from results/rq2-budget/ via analysis/budget_curve.py (Figure 2), analysis/think_answer.py (Table 2),
+% analysis/trace_shape.py, analysis/cut_calls.py and analysis/inertia_stability.py.
+% 2026-12-10 (Xiangchen Song, final merge):
+%  - the planned hand check is the 150-trace check read by an AI model (results/rq2-budget/
+%    trace_check_note.md, branch rq2/budget-sweep-tracecheck); the text says so. Per that note, the rows
+%    "of those, trace reads B" and "Revised A->B / B->A" and the budget-8,192 consistency counts are
+%    dropped: they rest on the same rule in the groups where it was wrong or unchecked.
+%  - page limit: setup details, the full reading rule, MiMo-RL's forced-close cost, and the paragraphs
+%    on thinking length, cut calls and stability moved unchanged to appendix_more.tex (app:budget);
+%    a short summary of them stays here. No number changed.
 % Needs \usepackage{xcolor,booktabs,graphicx} and the proposal's references.bib.
 \providecommand{\tbd}{\textcolor{red}{TBD}}
-\providecommand{\missing}[1]{\textcolor{red}{[MISSING: #1]}}
 
 \section{Thinking budget and think--answer consistency}
 \label{sec:budget}
@@ -14,44 +19,32 @@ The forcing probes (Section~\ref{sec:forcing}) change what the model is told; th
 long it may think, and asks where in the reasoning the A label for B is decided. If longer reasoning
 corrects inertia, B=A should fall as the thinking budget grows; if it amplifies inertia, B=A should rise.
 
-\paragraph{Budget sweep.} We run the three models that reason (MiMo-SFT, MiMo-RL, Qwen-Thinking) with
-the official multi-object prompt on all 502 Adversarial images in both orders and, as a control where no
-inertia is possible, on all 558 Heterogeneous images (the plan named 500; using all of them avoids
-choosing which 58 to drop). The thinking budget is set to 0, 128, 512, 2{,}048 or 8{,}192 tokens by \emph{truncate and
-close}: generation stops at the budget, the harness appends Qwen3's early-stop sentence and
-\texttt{</think>}, and the model then answers within 128 tokens. A trace that ends on its own before the
-budget is kept as it is. Budget 0 closes the think block before any thinking token, and 8{,}192 is the
-\texttt{max\_tokens} of the RQ1 runs, closed by force so that every call answers. For the two MiMo
-models we also run the \texttt{/no\_think} switch as a check on budget 0. As a reference we show each
-model's RQ1 Default run, where a call that reaches 8{,}192 tokens has no answer and is scored wrong. All
-sweep runs are greedy and ran on NVIDIA L40S GPUs; the RQ1 runs ran on A40 (MiMo) and H100
-(Qwen-Thinking) GPUs, so the reference point also differs in hardware.
+\paragraph{Budget sweep.} We run the three reasoning models with the official multi-object prompt on
+all 502 Adversarial images in both orders and, as a control where no inertia is possible, on all 558
+Heterogeneous images. The thinking budget is set to 0, 128, 512, 2{,}048 or 8{,}192 tokens by
+\emph{truncate and close}: generation stops at the budget, the harness appends Qwen3's early-stop
+sentence and \texttt{</think>}, and the model then answers within 128 tokens. A trace that ends on its
+own before the budget is kept as it is. All sweep runs are greedy. For each B we record whether it is
+named correctly and whether it is labelled A, and for Heterogeneous items the per-object accuracy, under
+the shared protocol; each budget is compared with 8{,}192 on the same B objects with an exact McNemar
+test. Appendix~\ref{app:budget} gives the remaining settings.
 
-\paragraph{Measures.} For each B we record whether it is named correctly and whether it is labelled A,
-and for Heterogeneous items the per-object accuracy. We follow the shared protocol (tolerant parser, a
-call ending at a token limit is wrong and never A, bootstrap 95\% CIs over images). Each budget is
-compared with 8{,}192 on the same B objects with an exact McNemar test.
-
-\paragraph{Think--answer consistency.} For every Adversarial call of the RQ1 Default runs we read from
-the trace the class it gives B: we find each mention of B's box (``obj5'', ``box 5'', ``the fifth red
-box'', a list item ``5.''; ranges such as ``obj1 to obj5'' do not count), take the last candidate class
-named between that mention and the end of its line or the next box mention, and call the reading of the
-last such mention the trace's \emph{final} reading and that of the first its \emph{first} reading. We
-then compare the final reading with the answer. A call cut at the token limit has no answer and is kept
-apart. \missing{hand check of the reading rule. The plan reads 150 traces by hand (a sample
-stratified by model and group, without the automatic reading, the answer or the gold label) to measure
-the rule's accuracy; this has not been done, so the rule is unvalidated.} As an indirect check only, the
-final reading equals the answer for 93.8--97.8\% of the B objects where both exist; since answers usually
-repeat the trace, this does not replace a hand check.
+\paragraph{Think--answer consistency.} For every Adversarial call of the RQ1 Default runs, a rule reads
+from the trace the class it finally gives B (the last candidate class named after the last mention of
+B's box; Appendix~\ref{app:budget}) and compares it with the answer. We checked the rule on 150 traces
+sampled by model and by row of Table~\ref{tab:think-answer}. They were read by an AI model (Claude
+Opus 5.5), not by a team member, which saw neither the rule's reading nor the answer. It agreed with the
+rule on all 73 traces from the two large rows and on none of the 77 from the three small ones; weighted
+by row size the rule is right for 95.4\% of B objects (93.3--97.7\% per model).
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/budget_fig2.pdf}
+\includegraphics[width=0.9\textwidth]{figures/budget_fig2.pdf}
 \caption{B accuracy, B labelled A, and per-object accuracy on Heterogeneous items (control) by thinking
 budget, truncate and close, greedy. Rows: Seen and Unseen. Whiskers: 95\% bootstrap CIs over images.
 Hollow squares: MiMo with \texttt{/no\_think}. Hollow diamonds: the RQ1 Default run with an 8{,}192-token
 cap and no forced close (cut calls wrong; A40/H100 GPUs). The dip of MiMo-RL's control at 2{,}048
-(Unseen) comes from answers cut after the forced close (11.7\% of calls; see text).}
+(Unseen) comes from answers cut after the forced close (11.7\% of calls; Appendix~\ref{app:budget}).}
 \label{fig:budget}
 \end{figure*}
 
@@ -64,12 +57,7 @@ $p<10^{-5}$) and for Qwen-Thinking on Seen ($-6.2$, $p=0.03$), and goes the same
 cells. The Heterogeneous control changes by $-0.4$ to $+2.5$ points over the same range, so reasoning
 mainly removes the pull toward A rather than raising accuracy in general. \texttt{/no\_think} behaves
 like budget 0. Longer reasoning therefore corrects inertia rather than amplifying it, but the gain comes
-within the first 512 tokens; reasoning beyond that adds nothing measurable. Forced closing costs MiMo-RL
-something: it often keeps reasoning after the forced \texttt{</think>}, and its 128-token answer is cut
-in up to 11.7\% of calls. Scored as wrong, these calls put its B accuracy up to 3.7 points below the rate
-over uncut calls, and leave the pattern unchanged. Against the
-RQ1 setting, where a call cut at 8{,}192 tokens is wrong, closing those calls by force raises B accuracy
-by 0.9--3.9 points.
+within the first 512 tokens; reasoning beyond that adds nothing measurable.
 
 \begin{table}[t]
 \centering\small
@@ -84,55 +72,25 @@ Trace right, answer wrong & 0.2 & 0.3 & 0.4 \\
 Trace wrong, answer wrong & 50.3 & 43.9 & 42.9 \\
 Trace never names B & 1.2 & 1.2 & 2.6 \\
 Cut, no answer & 3.1 & 7.8 & 9.3 \\
-\midrule
-B=A answers (n) & 308 & 272 & 298 \\
-\quad of those, trace reads B & 1 & 1 & 3 \\
-Revised A$\to$B / B$\to$A & 6/11 & 29/33 & 11/31 \\
 \bottomrule
 \end{tabular}
 \caption{Think--answer consistency on the 1{,}004 Adversarial B objects per model in the RQ1 Default runs
-(\%, except counts; SFT, RL: MiMo-VL-7B; Qwen: Qwen3-VL-8B-Thinking).
-``Trace'' is the automatic reading of the class the trace finally gives B. \missing{its accuracy
-against a hand reading (planned: 150 traces).}}
+(\%; SFT, RL: MiMo-VL-7B; Qwen: Qwen3-VL-8B-Thinking). ``Trace'' is the automatic reading of the class
+the trace finally gives B. In 150 traces read by an AI model, the reading was right in all 73 sampled
+from rows 1 and 4 and wrong in all 77 sampled from rows 2, 3 and 5, so those rows count misreadings.}
 \label{tab:think-answer}
 \end{table}
 
-\paragraph{Results: think--answer consistency.} The answer almost never departs from the trace
-(Table~\ref{tab:think-answer}): the trace reads B correctly but the answer is wrong for 0.2--0.4\% of B
-objects. Inertia is decided inside the reasoning: of the 272--308 B objects answered A, the trace's final
-reading is B in 1--3. When a trace changes its reading of B, it moves toward A more often than away from
-it (Qwen-Thinking 31 vs 11 traces, MiMo-SFT 11 vs 6, MiMo-RL 33 vs 29). The same holds at budget
-8{,}192 with forced close (0.3--0.5\% trace right, answer wrong; 1--2 of 292--323 B=A answers with a B
-reading). Monitoring the trace would therefore catch inertia only if it can judge the image, not by
-comparing the trace with the answer.
+\paragraph{Results: think--answer consistency.} The answer follows the trace. By the rule, the final
+reading equals the answer for 93.8--97.8\% of the B objects where both exist
+(Table~\ref{tab:think-answer}), and in all 150 checked traces the class the reader took from the trace
+equals the answer for B, although the reader never saw the answer. All 9 cases of ``trace right, answer
+wrong'' end on the same wrong class as the answer. Inertia is therefore decided inside the reasoning:
+when the answer labels B as A, the trace has already done so. Monitoring the trace would catch inertia
+only if it can judge the image, not by comparing the trace with the answer.
 
-\paragraph{Thinking length and box order.} At the 8{,}192 cap, the shortest fifth of traces answer B with
-A far more often: 68.1\% for Qwen-Thinking (73--224 tokens) against 16.1\% at 309--488 tokens, and
-42--45\% against 22--34\% for the MiMo models. Harder items may also draw longer traces, so this is a
-correlation; the budget sweep is the manipulation. Most traces go through the boxes in order (91--97\%
-for MiMo-SFT and Qwen-Thinking, 57--63\% for MiMo-RL), and in AAAAB box~5 is read after all four A boxes
-in 78--96\% of traces, so B is usually labelled with four A labels already in context.
-
-\paragraph{Cut calls.} Most calls cut at 8{,}192 tokens are stuck in a loop rather than still
-reasoning. In 48\% (MiMo-RL), 73\% (MiMo-SFT) and 74\% (Qwen-Thinking) of the 1{,}616 cut traces, the last
-200 characters occur at least twice more in the 4{,}000 before them; no trace that finished on its own
-after more than 2{,}000 tokens does. Counting tails that compress to under 16\% as well, 67--88\% of cut
-traces loop, against 2--7\% of long finished ones. Rerunning a random sample of 20 cut calls per model and
-split (120 in all) with a 24{,}576-token limit confirms this: one call finishes between 8{,}192 and
-24{,}576 tokens, 79 are cut again, and 40 end before 8{,}192 tokens because the fresh greedy run on
-another GPU took a different path. More tokens would not rescue the cut calls; the Default deficit they
-cause in RQ1 is a looping failure, not a short limit.
-
-\paragraph{Are inertia errors stable?} We sample every Adversarial item five times with the Default
-prompt at temperature 0.7 (seeds 0--4, the other settings from each model card, an 8{,}192-token limit
-as in RQ1). The mean B=A rate, 27.8--31.5\%, is close to the greedy one (27.1--30.7\%), but the errors
-fall on the same items. When one sample of an item labels B with A, another sample of that item does so
-with probability 75.5--83.6\% (95\% CIs from 72.3\%; intraclass correlation 0.65--0.76). Independent
-errors at one rate would give the mean rate. Between 15.2 and 21.4\% of items label B with A in all five
-samples, against 0.2--0.3\% expected from independent draws, and 54.5--61.8\% never do. Items the greedy
-run answered with A get A in 77.3--86.2\% of their samples, and the other items in 5.8--8.5\%. The same
-image in the other order (AAAAB vs.\ BAAAA) repeats the error with probability 66.6--77.5\%, a little
-less than the same order. Inertia is thus a stable property of particular items, mostly of the image
-and its B object rather than of B's position; it is not sampling noise, and the greedy rates in RQ1 are
-representative. Sampling also cuts fewer calls than greedy decoding (0.8--4.8\% against 3.1--9.3\%),
-in line with the loops above.
+\paragraph{Length, loops and stability.} Appendix~\ref{app:budget} adds three results. Short traces
+answer B with A more often; most calls cut at 8{,}192 tokens are stuck in a loop (67--88\% of cut
+traces); and five samples per item at temperature 0.7 put the errors on the same items (when one sample
+labels B with A, another does so with probability 75.5--83.6\%). Inertia is a stable property of
+particular items, not sampling noise.

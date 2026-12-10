@@ -5,6 +5,7 @@
 % unchanged. Tables tab:rq1strict and tab:rq1adv: rq1_4models_table1.csv from the same run
 % (acc_strict; acc_tolerant of the AAAAB and BAAAA rows). Table tab:runs: the four results READMEs
 % and harness/configs/models.yaml.
+% 2026-12-10: four paragraphs moved here unchanged from rq1.tex for the page limit.
 % Needs booktabs, graphicx and the proposal's references.bib.
 
 \section{RQ1: additional results}
@@ -14,6 +15,26 @@ Figure~\ref{fig:position} gives accuracy by box position for every subset. Table
 repeats Table~\ref{tab:rq1}a with the strict parser, Table~\ref{tab:rq1adv} splits Adversarial
 into its two orders, and Table~\ref{tab:bpos} gives the accuracy on B by probe and order. The 95\% CIs of every cell are in the results tables of the repository.
 Table~\ref{tab:runs} lists the run settings that differ between the four models.
+
+\paragraph{Parsers.} Under Default the strict parser fails on 4.4 to 34.9\% of MiMo-RL's boxes. With
+strict scores, Default also beats Single-object for MiMo-RL on Homogeneous ($+11.4$ and $+13.6$). In 33
+of the 50 MiMo-RL Single-object images checked by hand, strict fails only because the answer is written
+as \texttt{\textbackslash boxed\{class\}}.
+
+\paragraph{Unseen accuracy is lower than Seen for every model, subset and probe.} The gap is 4.3 to
+11.4 points across the 32 cells. All but one are significant (Holm $p\le0.03$). The exception is
+MiMo-SFT on Homogeneous under Default ($-4.3$ points, Holm $p=0.0535$).
+
+\paragraph{B by order.} Only Qwen-Instruct keeps B near its Single-object level when B comes first
+(56.0\% against 57.2\%; Table~\ref{tab:bpos}). We run no test on the B box by itself.
+
+\paragraph{Comparison with published results.} GPT-4o's score lies inside the CIs of MiMo-RL and
+Qwen-Thinking, o1's inside that of Qwen-Instruct, and MiMo-SFT is 4.1 points below GPT-4o. Strict
+scores, which use ROPE's matching rule, are within 0.1 points of the tolerant ones except for MiMo-RL
+(32.8\%); under the strict parser the MiMo pair's gap is $-16.7$. The o1--GPT-4o gap does not isolate
+reasoning: the two models differ in training that is not published, and their scores come from
+different runs. The leaderboard does not define its metric, and \citet{liu2025imagination} point to
+ROPE's setting without stating the prompt, decoding or scorer they used for o1.
 
 \begin{figure*}[t]
 \centering

@@ -1,0 +1,266 @@
+% Appendix sections B-D, 2026-12-10 (Xiangchen Song, final merge). For the page limit, text moved here
+% UNCHANGED from forcing.tex (Xingjian Liu), budget.tex (Zhongqi Huang) and taxonomy.tex (Yuzhang Mei);
+% only joining sentences and cross-references were added. No number changed.
+% Needs booktabs, graphicx and the proposal's references.bib.
+
+%% ------------------------------------------------------------------------------------------------
+%% FORCING
+%% ------------------------------------------------------------------------------------------------
+\section{Forcing probes: further details and results}
+\label{app:forcing}
+
+\paragraph{Probe details.} In BAAAA, the one-shot call lists objects 2--5 and asks object 1 last. The
+wrong class C of the counterfactual prefix is drawn per image with a fixed seed. The dose series with
+$n=0$ keeps the multi-object prompt and its \texttt{obj5:} cue. \emph{C near / far}: choose as C the
+remaining candidate whose name is most or least similar to A (cosine of all-mpnet-base-v2 name
+embeddings; mean similarity to A is 0.49 for near, 0.27 for random and 0.13 for far).
+\emph{Homogeneous control}: one-shot teacher forcing on Homogeneous items, where all five objects share
+a class and following the labels is correct. $p$-values are Holm-adjusted over the comparisons of one
+model with the same reference within one probe family (the core probes of Table~\ref{tab:forcing}, the
+dose series, placement, C near / far, and the Homogeneous control). Because a cut call can never be A,
+we repeat each comparison on the images where neither call was cut.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/forcing_fig4_dose.png}
+\caption{B labelled A and B named correctly against the number of true A labels given before B
+(one-shot teacher forcing, all four models; 95\% bootstrap CIs). Solid: Unseen; dashed: Seen.
+$n=4$ is the TF one-shot run. Drawn by \texttt{analysis/forcing\_table.py} from the dose and TF
+one-shot files on the data branch.}
+\label{fig:dose}
+\end{figure}
+
+\paragraph{Seen items and uncut images.} On MiMo-RL, accuracy on B falls by 4.8 points under one-shot
+teacher forcing on AAAAB, which is not significant after correction, and $n=0$ does not differ
+significantly from Default ($+3.6$). On Seen items (168 per order) the direction is the same (AAAAB:
+20.8\% to 28.6\%, $+7.7$) but not significant after correction, while the dose slope is ($+2.1$ points
+per label, Holm $p=0.001$). MiMo-SFT's dose slope on Seen AAAAB is 5.1 points per label. For
+Qwen-Thinking, all four labels raise B=A on AAAAB by $+11.7$ over $n=0$ ($+10.7$ on images where neither
+call was cut); in BAAAA its rise of 5.7 points has CI 2.4--9.3 ($+5.5$ on images where neither call was
+cut), and on Seen items its BAAAA slope is 2.3 points per label (Holm $p<0.001$). On Homogeneous Seen
+items, MiMo-RL's accuracy on box 5 rises from 87.0\% to 96.0\%.
+
+\paragraph{How the models use the given labels.} A hand check of 50 raw outputs of MiMo-RL agrees with
+the box-order account of Section~\ref{sec:forcing}. All 34 with labels in the user turn rewrite the
+whole list: with fewer than four labels given the model labels the other boxes itself, in 6 of the 26
+with true labels it changes at least one of them, and under CF it always replaces C with its own
+classes. MiMo-SFT answers the same way (all 34 rewrite the list), and so does Qwen-Thinking: it writes
+all five labels in every answered row and never continues from the given ones (all 34 checked answers
+rewrite the list; it changes a true label in 3 of 26). Under CF, Qwen-Thinking keeps C on a given box in
+at most 2.5\% of answers, and 70--77\% of its answers relabel all four given boxes A.
+
+\paragraph{A wrong class close to A is accepted more, but B drifts the same.} Choosing C by its
+similarity to A changes how often C is accepted. With the remaining class most similar to A as C,
+C survives on a given box in 8.1\% (Unseen) and 21.8\% (Seen) of MiMo-RL's answers, and B is labelled C
+1.8 and 3.9 points more often than with a random C (both orders; Holm $p=0.03$ and $0.07$). With the
+least similar class, both stay at the level of a random C. B=A does not differ significantly between
+near, random and far C. MiMo-SFT and Qwen-Thinking show the same pattern. Pooled over both orders,
+near C is copied onto B more often than far C: by 3.9 and 3.3 points on Unseen (Holm $p<0.001$ for
+both) and by 4.5 and 5.7 on Seen (Holm $p=0.02$ and $0.008$). Their B=A does not change either.
+Qwen-Instruct, which copies C far more often, does not accept a near C more than a random one. The
+drift of B toward A thus does not depend on how plausible the injected class is.
+
+\paragraph{Labels written as the model's own answer.} When the same four true labels are written as
+the start of the model's answer, after its reasoning, MiMo-RL's first label for B on AAAAB is A in
+32.6\% of items: close to Default ($+3.3$ points, not significant) and well below the 42.5\% for the
+same labels in the user turn (BAAAA: 36.8\%, also not significant). The true labels thus pull B
+toward A mainly through the reasoning that follows them, not by being copied in the answer line.
+A wrong class behaves differently. After four forced C labels, the first label for B is C in 36.8\%
+(AAAAB) and 56.3\% (BAAAA) of items (Seen: 31.5\% and 48.8\%), against at most 1.2\% when the same
+labels are given in the user turn, and it is never A. Here the forced line contradicts the model's
+own reasoning, and the answer still continues it. The model often notices: it keeps writing after
+the label in 62--76\% of items, typically ``Wait, no, that's wrong'' and a re-check, and in
+28--40\% it starts its own five-label list on a new line. By the end of the answer, B is C in 8.4\%
+(AAAAB) and 26.0\% (BAAAA) of items. The answer text therefore carries an inertia of its own, which
+the model's re-check only partly undoes. MiMo-SFT and Qwen-Instruct never re-check: each writes one
+label after the forced line and stops. After four forced C labels, B is C in 79.0\% and 86.5\% of
+items for MiMo-SFT and 83.5\% and 83.2\% for Qwen-Instruct (AAAAB and BAAAA). Qwen-Instruct has no
+reasoning that could override the labels, so for it true labels in its own answer pull hardest: B=A
+rises by 11.7 and 19.8 points over Default. Qwen-Thinking reasons but does not re-check either: it
+keeps writing after the label in at most 0.3\% of items (none of 16 checked by hand), and after four
+forced C labels B is C in 64.4\% (AAAAB) and 53.0\% (BAAAA) of items (Seen: 58.9\% and 44.6\%).
+Unlike MiMo-RL, it follows true labels in its own answer as much as in the user turn: on AAAAB, B=A
+is 44.9\% against 41.6\% (not significant), 15.0 points above the one-shot prompt with no labels
+(Holm $p<10^{-8}$) and 12.9 above Default (Holm $p<10^{-5}$). Seen items agree: 30.4\% against 32.7\%,
+and 9.5 points above no labels (Holm $p=0.002$). On BAAAA the labels in its answer add 3.6 points
+over no labels (Seen: 4.8), which is not significant.
+
+%% ------------------------------------------------------------------------------------------------
+%% BUDGET (from budget.tex, Zhongqi Huang)
+%% ------------------------------------------------------------------------------------------------
+\section{Thinking budget: further details and results}
+\label{app:budget}
+
+\paragraph{Settings.} The Heterogeneous control uses all 558 images (the plan named 500; using all of
+them avoids choosing which 58 to drop). Budget 0 closes the think block before any thinking token, and
+8{,}192 is the \texttt{max\_tokens} of the RQ1 runs, closed by force so that every call answers. For the
+two MiMo models we also run the \texttt{/no\_think} switch as a check on budget 0. As a reference we
+show each model's RQ1 Default run, where a call that reaches 8{,}192 tokens has no answer and is scored
+wrong. All sweep runs ran on NVIDIA L40S GPUs; the RQ1 runs ran on A40 (MiMo) and H100 (Qwen-Thinking)
+GPUs, so the reference point also differs in hardware. We follow the shared protocol (tolerant parser,
+a call ending at a token limit is wrong and never A, bootstrap 95\% CIs over images).
+
+\paragraph{Forced close.} Forced closing costs MiMo-RL something: it often keeps reasoning after the
+forced \texttt{</think>}, and its 128-token answer is cut in up to 11.7\% of calls. Scored as wrong,
+these calls put its B accuracy up to 3.7 points below the rate over uncut calls, and leave the pattern
+unchanged. Against the RQ1 setting, where a call cut at 8{,}192 tokens is wrong, closing those calls by
+force raises B accuracy by 0.9--3.9 points.
+
+\paragraph{The trace-reading rule and its check.} For every Adversarial call of the RQ1 Default runs we
+read from the trace the class it gives B: we find each mention of B's box (``obj5'', ``box 5'', ``the
+fifth red box'', a list item ``5.''; ranges such as ``obj1 to obj5'' do not count), take the last
+candidate class named between that mention and the end of its line or the next box mention, and call the
+reading of the last such mention the trace's \emph{final} reading. We then compare the final reading with
+the answer. A call cut at the token limit has no answer and is kept apart. The check sampled 150 traces
+by model and by row of Table~\ref{tab:think-answer}, including all 9 traces of the smallest row. They
+were read by an AI model (Claude Opus 5.5), not by a team member; the reader saw only B's box number, the
+50 candidates and the trace, not the automatic reading, the row, the gold class or the answer, and wrote
+the class the trace finally gives B. A second reading of 22 of the 77 items where the two readings
+differ agreed with the first in all 22. In the three small rows the rule takes a description after the
+label for the class (``obj5: column (the vertical structure on the building)'' read as
+\emph{building}), reads ``red box'' as the class \emph{box}, counts a mention of B inside another box's
+line, drops a mention after a bullet dash, or misses a statement about all five boxes (``all five are
+person''). Weighted by row size, the rule is right for 97.7\% (MiMo-SFT), 94.9\% (MiMo-RL) and 93.3\%
+(Qwen-Thinking) of B objects.
+
+\paragraph{Thinking length and box order.} At the 8{,}192 cap, the shortest fifth of traces answer B with
+A far more often: 68.1\% for Qwen-Thinking (73--224 tokens) against 16.1\% at 309--488 tokens, and
+42--45\% against 22--34\% for the MiMo models. Harder items may also draw longer traces, so this is a
+correlation; the budget sweep is the manipulation. Most traces go through the boxes in order (91--97\%
+for MiMo-SFT and Qwen-Thinking, 57--63\% for MiMo-RL), and in AAAAB box~5 is read after all four A boxes
+in 78--96\% of traces, so B is usually labelled with four A labels already in context.
+
+\paragraph{Cut calls.} Most calls cut at 8{,}192 tokens are stuck in a loop rather than still
+reasoning. In 48\% (MiMo-RL), 73\% (MiMo-SFT) and 74\% (Qwen-Thinking) of the 1{,}616 cut traces, the last
+200 characters occur at least twice more in the 4{,}000 before them; no trace that finished on its own
+after more than 2{,}000 tokens does. Counting tails that compress to under 16\% as well, 67--88\% of cut
+traces loop, against 2--7\% of long finished ones. Rerunning a random sample of 20 cut calls per model and
+split (120 in all) with a 24{,}576-token limit confirms this: one call finishes between 8{,}192 and
+24{,}576 tokens, 79 are cut again, and 40 end before 8{,}192 tokens because the fresh greedy run on
+another GPU took a different path. More tokens would not rescue the cut calls; the Default deficit they
+cause in RQ1 is a looping failure, not a short limit.
+
+\paragraph{Are inertia errors stable?} We sample every Adversarial item five times with the Default
+prompt at temperature 0.7 (seeds 0--4, the other settings from each model card, an 8{,}192-token limit
+as in RQ1). The mean B=A rate, 27.8--31.5\%, is close to the greedy one (27.1--30.7\%), but the errors
+fall on the same items. When one sample of an item labels B with A, another sample of that item does so
+with probability 75.5--83.6\% (95\% CIs from 72.3\%; intraclass correlation 0.65--0.76). Independent
+errors at one rate would give the mean rate. Between 15.2 and 21.4\% of items label B with A in all five
+samples, against 0.2--0.3\% expected from independent draws, and 54.5--61.8\% never do. Items the greedy
+run answered with A get A in 77.3--86.2\% of their samples, and the other items in 5.8--8.5\%. The same
+image in the other order (AAAAB vs.\ BAAAA) repeats the error with probability 66.6--77.5\%, a little
+less than the same order. Inertia is thus a stable property of particular items, mostly of the image
+and its B object rather than of B's position; it is not sampling noise, and the greedy rates in RQ1 are
+representative. Sampling also cuts fewer calls than greedy decoding (0.8--4.8\% against 3.1--9.3\%),
+in line with the loops above.
+
+%% ------------------------------------------------------------------------------------------------
+%% TAXONOMY
+%% ------------------------------------------------------------------------------------------------
+\section{Error analysis: object covariates}
+\label{app:taxonomy}
+
+Logistic regressions relate correctness to the size of the box, the rank
+of its area among the five boxes, its distance from the image centre and the training frequency of its
+class (Figure~\ref{fig:taxonomy}a). They are fitted by GEE with the picture as the group (exchangeable
+working correlation, cluster-robust SEs), one per model and probe, adjusted for subset, split and source.
+Smaller boxes are harder: each step down in area rank lowers the odds of a correct answer (OR 0.92 to
+0.95 in all eight fits), and size adds little once rank is in the model. Boxes far from the centre are
+slightly harder (OR 0.94 to 0.97 per SD in six of eight fits). Class frequency, counted as the training images that contain the class in COCO
+2017~\citep{lin2014coco} or in the full ADE20K index~\citep{zhou2019ade20k} (z-scored within each
+dataset), helps: more frequent classes are easier in all eight fits (OR 1.09 to 1.36 per SD), on
+ADE20K objects alone in all eight and on COCO objects in seven. Much of the COCO effect is
+\emph{person}, a third of the COCO objects and the whole top COCO quintile; without it the effect is
+weak (OR 0.92 to 1.00, below 1 and significant in three fits). With about 50 classes per dataset,
+frequency is close to class identity. Under Default the strongest predictor is whether the model names the
+object correctly when it is asked alone (OR 9.7 to 78.4). Refitting every model with the strict parser
+changes no direction; 9 of the 232 covariate coefficients cross $p=0.05$, eight of them for MiMo-RL and
+seven the size term. Figure~\ref{fig:taxonomy}b shows the covariates of B=A discussed in
+Section~\ref{sec:taxonomy}.
+
+\paragraph{Categories.} The harness's own error types are coarser than those of Section~\ref{sec:taxonomy}: they count
+inertia only on AAAAB and merge in-image with invented; our categories map back to them for all
+197,502 objects outside cut calls.
+
+\paragraph{How many errors are errors? (full version)} We read 100 distinct wrongly labelled objects, drawn in
+proportion to the label-bearing categories (36 borrowed, 36 in-image, 25 invented, 3 B=A) over all four
+models. For 44 of them (95\% CI 35--54) the gold label is wrong (5) or ambiguous (39), and for 39 the
+model's label is also an acceptable name for the boxed object. Most ambiguous items are naming conflicts
+rather than perception failures: the model names the whole for a part (\emph{cabinet} for a cabinet
+door), a container (\emph{shelf} for a book) or a near-synonym (22 items), or the box holds two candidate
+objects (7). The rate is similar across categories (39 to 48\%). Error rates on ROPE are therefore upper
+bounds on recognition errors.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rq3_fig3_covariates.png}\\[1pt]
+{\small (a) Per-object accuracy (\%) by box size, area rank, distance from the image centre and class frequency (log10 training images, z-scored within COCO or ADE20K; \emph{person} left out).}\\[4pt]
+\includegraphics[width=\textwidth]{figures/rq3_fig3_b_eq_a.png}\\[1pt]
+{\small (b) B labelled A (\% of uncut B boxes) by A--B class-name similarity, gap from B to the nearest A box (over the image diagonal), whether B is named correctly alone (Default only) and B size.}
+\caption{Error analysis. Tolerant parser; quintile bins with the bin median on the x-axis; Seen and Unseen pooled; solid lines Default, dashed Single.}
+\label{fig:taxonomy}
+\end{figure*}
+
+%% ------------------------------------------------------------------------------------------------
+%% LIMITATIONS (full version, from limitations.tex, Xingjian Liu)
+%% ------------------------------------------------------------------------------------------------
+\section{Limitations: full version}
+\label{app:limits}
+
+\paragraph{Token-limit cuts.} MiMo-VL-7B-RL reaches the 8,192-token limit in some calls, mostly by
+repeating itself while thinking (on Unseen Adversarial items, 8.5\% of Default calls for B and 4.5\%
+of one-shot teacher-forcing calls). The shared protocol scores a cut call as wrong, and a cut call
+can never be A, so the cut rate alone can shift a difference between conditions. We therefore repeat
+every comparison on the images where neither call was cut. The main effects keep their size there
+(e.g.\ $+11.4$ instead of $+13.2$ points of B=A for one-shot teacher forcing on AAAAB), but small
+differences in accuracy should be read with this in mind. MiMo-SFT is cut in 1.3\% of one-shot
+teacher-forcing calls (at most 4.5\% in any forcing probe, 3.4\% under Default), and
+Qwen-Instruct, which does not reason, almost never (5 of 3,340 incremental calls). Qwen-Thinking is
+cut in 6.3\% of one-shot, 8.1\% of CF and 9.1\% of incremental calls on Unseen items, all
+inside its reasoning (10.5\% under Default). Its placement calls are cut more often (9.9--12.9\%
+on Unseen, 6.0--10.1\% on Seen), each time before its reasoning closed, so no forced label was
+written; its placement comparisons keep their size on the uncut images (e.g.\ $+15.1$ instead of
+$+15.0$ points of B=A over no labels on AAAAB).
+
+\paragraph{The probes change more than the labels.} One-shot teacher forcing and the counterfactual
+prefix also change the question: B is asked after a list of given labels instead of inside one
+five-object answer. The dose series compares against $n=0$, which keeps that format and differs only
+in the labels, but $n=0$ still differs from Default by its \texttt{obj5:} cue. The dose series also
+gives the labels in box order (objects $1,\dots,n$, or $2,\dots,n+1$ in BAAAA), so the number of
+labels and which boxes are labelled change together. Because MiMo-RL and Qwen-Thinking rewrite all
+five labels in their answers, the dose changes the labels in the prompt, not how many labels come
+before B in the answer;
+for Qwen-Instruct, which continues from the given labels, it changes both. Under CF the wrong class and the new question
+come together, so CF alone does not show whether the drift to A comes from the model's own earlier
+labels or from the question.
+
+\paragraph{Labels in the answer come after the reasoning.} The placement probe writes the labels at
+the start of the model's answer, after its reasoning has finished; we did not edit the reasoning
+itself. It therefore tests whether the answer line carries inertia, not whether labels inside the
+reasoning would. We score the first label written after the forced line. When the model instead
+starts its own list on a new line (4--13\% of MiMo-RL's answers with true labels, 28--50\% with
+counterfactual ones), that first label counts as wrong and not A, and we report the final label
+separately.
+
+\paragraph{What counts as B=A.} B=A is read from the label written for box B. When a model numbers
+the boxes in the order it scans them instead of by their tags, it can name B's class correctly and
+still write it on an A box. This happens in 12--18\% of MiMo-RL's B=A answers under Default on
+Unseen items and in 4--6\% of Qwen-Instruct's, against 9--11\% of MiMo-RL's under one-shot teacher
+forcing, so it raises the Default level of inertia more than the forcing effects. We tell such
+swaps apart from missed objects by the answer text alone, not by where the model looked.
+
+\paragraph{Parsing free text.} Labels are read with a tolerant parser that maps free text to the
+candidate list, and with ROPE's official strict parser. The two disagree often on MiMo-RL, which wraps answers
+in \texttt{\textbackslash boxed\{\}} and re-checks its answers in prose; we report both and checked
+48 core forcing rows by hand, in all of which the tolerant label matched the answer. Qwen-Instruct
+often continues the prompt: after a prompt that ends in ``obj2: door, obj3: door, obj1:'' it answers
+``cabinet, obj4: cabinet, obj5: refrigerator''. The tolerant parser first read this as no label for B; in that case we read B from the text before the
+first \texttt{objK:}, which changes no MiMo number. A further 50 raw outputs per model, across all
+one-shot probes, were read by hand to check how each model uses the given labels.
+
+\paragraph{C near / far.} C near / far uses the similarity of class-name embeddings
+(all-mpnet-base-v2), not visual similarity, and takes A as the majority gold class.
+
+\paragraph{A check read by an AI model.} The reader of the 150 traces was blind to the automatic
+reading, the answer and the gold label, and a second reading of 22 items agreed with the first, but no
+person has read these traces.
