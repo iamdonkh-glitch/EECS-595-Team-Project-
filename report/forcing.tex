@@ -40,6 +40,7 @@ slope of B=A over $n$, with a permutation test that shuffles $n$ within each ima
 
 \begin{table*}[t]
 \centering\footnotesize
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{l rr rr rr rr}
 \toprule
 & \multicolumn{2}{c}{MiMo-SFT} & \multicolumn{2}{c}{MiMo-RL} & \multicolumn{2}{c}{Qwen-Instruct} & \multicolumn{2}{c}{Qwen-Thinking} \\
@@ -60,7 +61,7 @@ CF in answer (B labelled C) & 79.0 & 86.5 & 36.8 & 56.3 & 83.5 & 83.2 & 64.4 & 5
 start of the model's answer; the label scored is the first one it writes for B. $^{*}$: differs from
 Default, Holm-adjusted $p<0.05$ (exact McNemar, paired). For both MiMo models, B=A under Default and
 every probe above differs from Single-object at Holm $p<0.01$; for Qwen-Thinking, Default does not
-(Holm $p=0.10$ and $0.08$). Seen, accuracy and strict scores: \texttt{results/<model>/forcing\_tables.md}
+(Holm $p=0.10$ and $0.08$). Seen, accuracy and strict scores: \nolinkurl{results/<model>/forcing_tables.md}
 in our repository.}
 \label{tab:forcing}
 \end{table*}
