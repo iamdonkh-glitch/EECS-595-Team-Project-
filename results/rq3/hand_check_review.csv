@@ -1,0 +1,101 @@
+item,split,subset,entry_idx,image_id,box,gold,model_label,model,probe,category,verdict,model_label_ok,note,verdict_as_read,model_label_ok_as_read,recoded
+1,Seen,homogenous,36,ADE_train_00000636,3,door,cabinet,mimo-sft-2508,default,in_image,ambiguous,y,,gold_ok,n,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+2,Seen,homogenous,312,000000555156,1,bottle,bowl,mimo-rl-2508,default,in_image,gold_ok,n,,gold_ok,n,
+3,Unseen,homogenous,112,000000363666,4,chair,person,mimo-rl-2508,default,in_image,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+4,Seen,mixed,1212,000000321008,5,cup,dining table,mimo-rl-2508,single,in_image,gold_ok,n,,gold_ok,n,
+5,Seen,heterogenous,136,ADE_train_00003979,1,book,shelf,mimo-rl-2508,default,invented,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+6,Seen,heterogenous,278,000000581205,5,knife,dining table,mimo-sft-2508,single,in_image,gold_ok,n,occluded by food,gold_ok,n,
+7,Seen,heterogenous,288,000000466519,2,car,handbag,qwen3vl-8b-instruct,single,borrowed,gold_ok,n,occluded by tree,gold_ok,n,
+8,Seen,mixed,677,ADE_train_00009136,1,car,road,mimo-rl-2508,single,in_image,gold_ok,n,,gold_ok,n,
+9,Unseen,mixed,451,ADE_val_00001357,1,roof,building,mimo-sft-2508,default,in_image,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+10,Unseen,BAAAA,147,ADE_val_00001472,4,door,cabinet,qwen3vl-8b-thinking,default,in_image,gold_ok,n,,gold_ok,n,
+11,Unseen,mixed,301,ADE_val_00001052,5,light,ceiling,qwen3vl-8b-thinking,single,in_image,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+12,Unseen,mixed,390,ADE_val_00000311,1,door,cabinet,qwen3vl-8b-instruct,default,in_image,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+13,Unseen,mixed,264,ADE_val_00000777,5,tree,window,mimo-rl-2508,default,borrowed,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+14,Seen,mixed,670,ADE_train_00015117,5,plant,car,mimo-sft-2508,single,borrowed,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+15,Unseen,mixed,158,ADE_val_00001167,5,door,cabinet,mimo-sft-2508,default,in_image,gold_ok,n,,gold_ok,n,
+16,Unseen,heterogenous,87,ADE_val_00001279,5,ceiling,light,mimo-rl-2508,single,in_image,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+17,Unseen,heterogenous,224,000000331817,4,potted plant,wine glass,mimo-sft-2508,single,borrowed,gold_ok,n,,gold_ok,n,
+18,Seen,mixed,268,ADE_train_00004797,4,tree,building,qwen3vl-8b-thinking,default,in_image,ambiguous,y,,ambiguous,y,
+19,Seen,mixed,1126,000000357294,5,cup,wine glass,mimo-sft-2508,default,borrowed,gold_ok,n,,gold_ok,n,
+20,Unseen,homogenous,51,000000312421,5,person,umbrella,qwen3vl-8b-instruct,single,in_image,ambiguous,n,,ambiguous,n,
+21,Seen,mixed,831,000000318476,3,truck,horse,qwen3vl-8b-instruct,single,borrowed,ambiguous,y,two objects in box: truck and horse head,ambiguous,y,
+22,Seen,heterogenous,22,ADE_train_00005730,3,book,shelf,mimo-rl-2508,default,invented,gold_ok,n,,gold_ok,n,
+23,Unseen,homogenous,13,000000414673,5,person,chair,mimo-sft-2508,single,in_image,gold_ok,n,,gold_ok,n,
+24,Unseen,heterogenous,181,000000016451,3,backpack,handbag,qwen3vl-8b-instruct,default,borrowed,gold_ok,n,,gold_ok,n,
+25,Seen,BAAAA,87,ADE_train_00014795,2,window,pane,mimo-sft-2508,default,invented,gold_ok,n,,gold_ok,n,
+26,Unseen,BAAAA,94,ADE_val_00000483,5,door,cabinet,qwen3vl-8b-thinking,default,borrowed,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+27,Seen,mixed,966,000000182104,2,chair,person,mimo-sft-2508,default,borrowed,ambiguous,y,,ambiguous,y,
+28,Unseen,mixed,991,000000297396,5,knife,cake,mimo-rl-2508,single,borrowed,ambiguous,y,,ambiguous,y,
+29,Seen,mixed,266,ADE_train_00013184,3,floors,fence,mimo-sft-2508,default,invented,gold_ok,n,,gold_ok,n,
+30,Unseen,BAAAA,95,ADE_val_00001478,2,door,cabinet,qwen3vl-8b-instruct,default,borrowed,gold_ok,n,,gold_ok,n,
+31,Unseen,BAAAA,118,ADE_val_00000613,2,box,book,mimo-rl-2508,single,invented,gold_wrong,y,,gold_wrong,y,
+32,Seen,BAAAA,36,ADE_train_00011175,2,picture,lamp,mimo-sft-2508,default,in_image,ambiguous,y,,ambiguous,y,
+33,Seen,heterogenous,85,ADE_train_00009314,3,chair,plant,qwen3vl-8b-thinking,single,in_image,gold_ok,n,,gold_ok,n,
+34,Seen,AAAAB,125,000000146099,5,bird,sheep,qwen3vl-8b-thinking,default,b_eq_a,gold_ok,n,,gold_ok,n,
+35,Unseen,mixed,524,ADE_val_00001061,5,tree,balcony,mimo-sft-2508,default,invented,gold_ok,n,,gold_ok,n,
+36,Seen,homogenous,162,ADE_train_00010955,4,seat,table,mimo-rl-2508,default,in_image,ambiguous,y,two objects in box: seat and table,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+37,Unseen,heterogenous,85,ADE_val_00001572,3,balcony,window,qwen3vl-8b-thinking,single,borrowed,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+38,Unseen,mixed,509,ADE_val_00001632,2,tree,building,qwen3vl-8b-thinking,single,borrowed,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+39,Unseen,heterogenous,7,ADE_val_00001460,5,plant,shelf,mimo-sft-2508,single,invented,gold_ok,n,,gold_ok,n,
+40,Unseen,mixed,510,ADE_val_00001346,1,light,ceiling,mimo-sft-2508,default,in_image,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+41,Seen,mixed,1058,000000441816,1,cake,cup,qwen3vl-8b-thinking,single,in_image,gold_ok,n,,gold_ok,n,
+42,Unseen,AAAAB,68,ADE_val_00000476,1,door,cabinet,qwen3vl-8b-thinking,single,in_image,gold_ok,n,,gold_ok,n,
+43,Unseen,mixed,247,ADE_val_00001166,5,door,column,mimo-sft-2508,single,invented,gold_wrong,n,,gold_wrong,n,
+44,Seen,BAAAA,159,000000050556,1,cup,bowl,mimo-sft-2508,single,b_eq_a,gold_ok,n,,gold_ok,n,
+45,Unseen,mixed,158,ADE_val_00001167,1,door,cabinet,mimo-rl-2508,default,in_image,gold_ok,n,,gold_ok,n,
+46,Seen,heterogenous,1,ADE_train_00004109,3,curtain,window,qwen3vl-8b-instruct,single,in_image,gold_ok,n,,gold_ok,n,
+47,Seen,mixed,1468,000000328951,2,knife,dining table,mimo-sft-2508,single,in_image,ambiguous,y,,ambiguous,y,
+48,Unseen,heterogenous,134,ADE_val_00000696,1,plant,tree,qwen3vl-8b-thinking,default,borrowed,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+49,Unseen,mixed,1157,000000267537,2,bench,person,mimo-rl-2508,default,borrowed,gold_ok,n,,gold_ok,n,
+50,Unseen,mixed,524,ADE_val_00001061,3,arm,chair,mimo-sft-2508,single,in_image,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+51,Seen,AAAAB,127,000000321310,5,cup,vase,mimo-sft-2508,default,b_eq_a,gold_wrong,y,,gold_wrong,y,
+52,Unseen,BAAAA,288,000000045472,3,cup,orange,mimo-sft-2508,single,borrowed,gold_ok,n,,gold_ok,n,
+53,Unseen,heterogenous,41,ADE_val_00001433,4,plant,vase,qwen3vl-8b-thinking,single,in_image,gold_ok,n,,gold_ok,n,
+54,Seen,mixed,722,ADE_train_00010605,4,door,cabinet,qwen3vl-8b-instruct,single,in_image,gold_ok,n,,gold_ok,n,
+55,Unseen,AAAAB,148,ADE_val_00000486,4,door,cabinet,qwen3vl-8b-instruct,single,in_image,gold_ok,n,,gold_ok,n,
+56,Unseen,mixed,1,ADE_val_00000528,2,picture,window,mimo-rl-2508,single,invented,gold_ok,n,,gold_ok,n,
+57,Unseen,mixed,1074,000000530975,3,potted plant,person,mimo-sft-2508,default,borrowed,ambiguous,y,two objects in the box: tree and person,ambiguous,y,
+58,Unseen,AAAAB,84,ADE_val_00000467,3,door,cabinet,qwen3vl-8b-thinking,single,in_image,gold_ok,n,,gold_ok,n,
+59,Seen,mixed,1504,000000429236,5,person,dog,mimo-sft-2508,default,in_image,gold_ok,n,,gold_ok,n,
+60,Unseen,mixed,406,ADE_val_00001002,3,plant,tree,mimo-rl-2508,default,borrowed,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+61,Unseen,heterogenous,190,000000419974,4,knife,dog,mimo-sft-2508,single,in_image,gold_ok,n,,gold_ok,n,
+62,Unseen,homogenous,147,000000410496,1,person,tennis racket,qwen3vl-8b-instruct,single,in_image,ambiguous,y,two objects in the box: tennis racket and person,ambiguous,y,
+63,Seen,mixed,688,ADE_train_00000334,2,floors,drawer,mimo-rl-2508,single,invented,gold_ok,n,,gold_ok,n,
+64,Seen,heterogenous,29,ADE_train_00006981,5,door,column,mimo-rl-2508,default,invented,gold_wrong,y,,gold_wrong,y,
+65,Unseen,AAAAB,13,ADE_val_00001898,2,door,cabinet,qwen3vl-8b-instruct,default,in_image,gold_ok,n,,gold_ok,n,
+66,Seen,mixed,603,ADE_train_00020152,3,pillow,bed,mimo-sft-2508,single,in_image,gold_ok,n,,gold_ok,n,
+67,Seen,heterogenous,92,ADE_train_00007359,5,mirror,cabinet,mimo-sft-2508,default,invented,gold_ok,n,,gold_ok,n,
+68,Unseen,mixed,795,000000417608,5,chair,cup,mimo-sft-2508,single,invented,gold_ok,n,,gold_ok,n,
+69,Seen,BAAAA,74,ADE_train_00004391,3,book,shelf,mimo-rl-2508,default,invented,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+70,Unseen,mixed,194,ADE_val_00001466,1,door,cabinet,mimo-sft-2508,single,in_image,gold_ok,n,,gold_ok,n,
+71,Unseen,AAAAB,14,ADE_val_00000688,2,door,shelf,qwen3vl-8b-instruct,single,invented,gold_ok,n,,gold_ok,n,
+72,Unseen,AAAAB,226,000000441543,1,person,backpack,mimo-rl-2508,single,borrowed,gold_ok,n,,gold_ok,n,
+73,Seen,AAAAB,38,ADE_train_00013131,1,book,cabinet,mimo-sft-2508,single,invented,gold_ok,n,,gold_ok,n,
+74,Unseen,mixed,375,ADE_val_00000111,3,food,plant,qwen3vl-8b-thinking,default,invented,gold_ok,n,,gold_ok,n,
+75,Seen,mixed,742,ADE_train_00010604,2,door,cabinet,mimo-rl-2508,single,in_image,gold_ok,n,,gold_ok,n,
+76,Unseen,mixed,1132,000000492362,2,backpack,person,qwen3vl-8b-instruct,default,borrowed,ambiguous,y,,ambiguous,y,
+77,Unseen,AAAAB,38,ADE_val_00000392,2,plant,flower,qwen3vl-8b-thinking,default,invented,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+78,Unseen,BAAAA,236,000000128476,2,cake,person,qwen3vl-8b-instruct,single,borrowed,gold_ok,n,,gold_ok,n,
+79,Seen,mixed,850,000000422367,2,elephant,person,mimo-sft-2508,default,borrowed,gold_ok,n,,gold_ok,n,
+80,Unseen,mixed,634,000000060823,5,bird,cow,mimo-rl-2508,default,borrowed,gold_ok,n,,gold_ok,n,
+81,Seen,mixed,904,000000070660,1,couch,chair,qwen3vl-8b-instruct,single,borrowed,gold_ok,n,,gold_ok,n,
+82,Seen,mixed,940,000000232351,5,couch,person,qwen3vl-8b-instruct,default,borrowed,gold_ok,n,,gold_ok,n,
+83,Seen,mixed,1061,000000180779,2,person,umbrella,mimo-sft-2508,single,borrowed,ambiguous,y,two objects in the box: person and umbrella,ambiguous,y,
+84,Seen,heterogenous,113,ADE_train_00007034,2,arm,armchair,mimo-rl-2508,default,invented,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+85,Seen,mixed,332,ADE_train_00005793,3,mirror,table,qwen3vl-8b-instruct,single,borrowed,gold_ok,n,,gold_ok,n,
+86,Unseen,BAAAA,229,000000162092,3,person,dining table,mimo-sft-2508,single,invented,ambiguous,y,,ambiguous,y,
+87,Seen,mixed,1495,000000111224,2,sports ball,person,mimo-rl-2508,single,borrowed,gold_ok,n,,gold_ok,n,
+88,Seen,mixed,772,ADE_train_00001949,2,door,window,mimo-rl-2508,single,invented,ambiguous,n,,ambiguous,n,
+89,Unseen,mixed,1154,000000554002,3,handbag,person,qwen3vl-8b-thinking,single,borrowed,gold_ok,n,,gold_ok,n,
+90,Seen,mixed,1389,000000135460,4,cake,banana,mimo-sft-2508,single,borrowed,gold_ok,n,,gold_ok,n,
+91,Seen,mixed,326,ADE_train_00013407,2,pane,window,qwen3vl-8b-instruct,single,invented,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+92,Seen,mixed,152,ADE_train_00004391,1,book,shelf,mimo-sft-2508,default,invented,ambiguous,y,,gold_ok,y,"related object named by the model is also a fair answer (reader's rule, 2026-11-30)"
+93,Unseen,mixed,207,ADE_val_00001809,5,tree,building,qwen3vl-8b-instruct,single,borrowed,ambiguous,y,two objects in the box: building roof and tree,ambiguous,y,
+94,Seen,mixed,520,ADE_train_00009737,2,picture,window,qwen3vl-8b-thinking,default,invented,gold_ok,n,,gold_ok,n,
+95,Unseen,mixed,304,ADE_val_00001655,4,building,glass,mimo-sft-2508,single,invented,ambiguous,y,,ambiguous,y,
+96,Seen,mixed,198,ADE_train_00015809,3,table,chair,qwen3vl-8b-instruct,single,borrowed,gold_ok,n,,gold_ok,n,
+97,Unseen,heterogenous,186,000000253452,4,cake,cup,mimo-rl-2508,single,borrowed,gold_ok,n,,gold_ok,n,
+98,Seen,heterogenous,104,ADE_train_00006008,2,picture,door,qwen3vl-8b-instruct,default,borrowed,gold_wrong,n,noticeboard,gold_wrong,n,
+99,Seen,heterogenous,64,ADE_train_00011292,5,box,book,qwen3vl-8b-instruct,default,borrowed,ambiguous,n,,ambiguous,n,
+100,Seen,mixed,968,000000091451,4,skis,person,mimo-sft-2508,default,borrowed,ambiguous,y,two objects in the box: skis and human legs,ambiguous,y,
